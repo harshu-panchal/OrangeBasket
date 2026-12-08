@@ -1231,7 +1231,7 @@ const CheckoutPage = () => {
           </div>
 
           {/* Right Column */}
-          <div className="lg:col-span-5 xl:col-span-4 space-y-6 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto no-scrollbar pb-32 lg:pb-8">
+          <div className="lg:col-span-5 xl:col-span-4 space-y-6 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto no-scrollbar pb-32 lg:pb-0">
             {/* Coupon Section */}
             <CheckoutCouponSection
               coupons={coupons}
@@ -1271,8 +1271,8 @@ const CheckoutPage = () => {
               walletAmountToUse={walletAmountToUse}
             />
 
-            {/* Desktop Slide to Pay */}
-            <div className="hidden lg:block">
+            {/* Desktop Slide to Pay: pinned to the bottom of the scrolling column so it is always visible */}
+            <div className="hidden lg:block lg:sticky lg:bottom-0 z-10 bg-white pt-4 pb-6 border-t border-slate-100">
               <SlideToPay
                 amount={finalAmountToPay}
                 onSuccess={handlePlaceOrder}

@@ -23,6 +23,9 @@ export default defineConfig([
       },
     },
     rules: {
+      // Core no-unused-vars can't see JSX usage (<Foo/>, <motion.div/>), so
+      // components and `motion` were flagged and their imports deleted.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)' }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
