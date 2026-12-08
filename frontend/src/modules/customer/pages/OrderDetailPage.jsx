@@ -28,8 +28,6 @@ import {
   ArrowRight,
   User,
   Loader2,
-  Store,
-  Navigation2,
   Camera,
   X,
 } from "lucide-react";
@@ -429,43 +427,6 @@ const OrderDetailPage = () => {
     const iv = setInterval(calculateCountdown, 1000);
     return () => clearInterval(iv);
   }, [order, returnWindowMinutes]);
-
-  const handleOpenInMaps = () => {
-    const loc = order?.address?.location;
-    const dest =
-      loc &&
-        typeof loc.lat === "number" &&
-        typeof loc.lng === "number" &&
-        Number.isFinite(loc.lat) &&
-        Number.isFinite(loc.lng)
-        ? loc
-        : null;
-
-    const rider =
-      liveLocation &&
-        typeof liveLocation.lat === "number" &&
-        typeof liveLocation.lng === "number"
-        ? liveLocation
-        : null;
-
-    if (rider && dest) {
-      window.open(
-        `https://www.google.com/maps/dir/?api=1&origin=${rider.lat},${rider.lng}&destination=${dest.lat},${dest.lng}`,
-        "_blank",
-      );
-      return;
-    }
-
-    if (dest) {
-      window.open(
-        `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}`,
-        "_blank",
-      );
-      return;
-    }
-
-    window.open("https://maps.google.com", "_blank");
-  };
 
   const status = order ? getLegacyStatusFromOrder(order) : null;
 
@@ -983,35 +944,6 @@ const OrderDetailPage = () => {
             </div>
           </motion.div>
         )}
-
-        {/* Pickup Location Card - Redesigned */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="bg-white rounded-3xl p-5 shadow-sm border border-slate-100"
-        >
-          <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-              <Store size={24} className="text-orange-600" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <p className="text-xs font-bold text-orange-600 uppercase tracking-wider">Pickup Location</p>
-              </div>
-              <h4 className="font-bold text-slate-900 text-base mb-1">{order.seller?.shopName || order.warehouseId?.name || "Store Location"}</h4>
-              <p className="text-sm text-slate-500 leading-relaxed">
-                {order.seller?.address || order.warehouseId?.address || "Address not available"}
-              </p>
-            </div>
-            <button
-              onClick={handleOpenInMaps}
-              className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors flex-shrink-0"
-            >
-              <Navigation2 size={18} className="text-slate-700" />
-            </button>
-          </div>
-        </motion.div>
 
         {/* Delivery Address Card - Redesigned */}
         <motion.div

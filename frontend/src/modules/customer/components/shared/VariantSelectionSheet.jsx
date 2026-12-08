@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, AnimatePresence, useAnimation, useDragControls } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { X, Minus, Plus } from 'lucide-react';
 import Lottie from 'lottie-react';
 import { useVariantSelection } from '../../context/VariantSelectionContext';
@@ -12,6 +12,13 @@ const VariantSelectionSheet = () => {
     const { selectedProduct, isOpen, closeVariantSelection } = useVariantSelection();
     const { cart, updateQuantity, removeFromCart, addToCart } = useCart();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+
+    // Close the sheet whenever the route changes (e.g. tapping "View cart").
+    React.useEffect(() => {
+        if (isOpen) closeVariantSelection();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname]);
 
     const dragControls = useDragControls();
     const scrollRef = useRef(null);
@@ -91,7 +98,7 @@ const VariantSelectionSheet = () => {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.3 }}
                         onClick={closeVariantSelection}
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[250]"
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[580]"
                     />
 
                     {/* Sheet */}
@@ -106,7 +113,7 @@ const VariantSelectionSheet = () => {
                         animate={{ y: 0 }}
                         exit={{ y: "100%" }}
                         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed inset-x-0 bottom-0 z-[300] bg-white rounded-t-[32px] shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
+                        className="fixed inset-x-0 bottom-0 z-[590] bg-white rounded-t-[32px] shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
                     >
                         {/* Drag Handle */}
                         <div
@@ -203,7 +210,7 @@ const VariantSelectionSheet = () => {
                         </div>
 
                         {/* Bottom Sticky Action Bar */}
-                        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+                        <div style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }} className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
                             <button
                                 onClick={() => {
                                     closeVariantSelection();
