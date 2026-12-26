@@ -281,14 +281,16 @@ const AddressesPage = () => {
 
     return (
         <div className="min-h-screen bg-white pb-24 font-['Outfit',_sans-serif]">
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
-                >
-                    <ChevronLeft size={22} className="text-slate-800" />
-                </button>
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">Saved Addresses</h1>
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 mb-4">
+                <div className="max-w-2xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
+                    >
+                        <ChevronLeft size={22} className="text-slate-800" />
+                    </button>
+                    <h1 className="text-xl font-bold text-slate-900 tracking-tight">Saved Addresses</h1>
+                </div>
             </div>
 
             <div className="max-w-2xl mx-auto px-4 pt-1 relative z-20 space-y-4">
@@ -364,7 +366,7 @@ const AddressesPage = () => {
 
             {/* Add Address Modal */}
             <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Add New Address</DialogTitle>
                         <DialogDescription>
@@ -425,7 +427,7 @@ const AddressesPage = () => {
 
             {/* Edit Address Modal */}
             <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Edit Address</DialogTitle>
                         <DialogDescription>

@@ -203,6 +203,7 @@ const AppRouter = () => {
                     element: <CustomerLayoutWrapper />,
                     children: [
                         { path: 'support', element: <TermsPage /> },
+                        { path: 'terms', element: <TermsPage /> },
                         { path: 'privacy', element: <PrivacyPage /> },
                         { path: 'about', element: <AboutPage /> },
                         { path: 'payment-status', element: <PaymentStatusPage /> },

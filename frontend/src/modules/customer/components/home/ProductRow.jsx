@@ -25,9 +25,9 @@ const ProductRow = ({ title, subtitle, products, badge }) => {
                     </Link>
                 </div>
 
-                <div className="flex gap-2 md:gap-6 overflow-x-auto pb-1.5 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth snap-x">
+                <div className="flex gap-3 md:gap-4 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 scroll-smooth snap-x">
                     {products.map((product) => (
-                        <div key={product.id} className="min-w-[126px] sm:min-w-[136px] md:min-w-[220px] snap-start">
+                        <div key={product.id} className="w-[152px] sm:w-[172px] md:w-[208px] shrink-0 snap-start">
                             <ProductCard product={product} compact={true} />
                         </div>
                     ))}

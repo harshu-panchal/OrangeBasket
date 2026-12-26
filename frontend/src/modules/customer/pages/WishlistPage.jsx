@@ -30,34 +30,36 @@ const WishlistPage = () => {
 
   return (
     <div className="min-h-screen bg-white pb-16">
-      <div className="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-sm px-4 pt-4 pb-3 border-b border-slate-200/60 mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigate(-1)}
-            className="w-10 h-10 flex items-center justify-center hover:bg-slate-200/70 rounded-full transition-colors -ml-1">
-            <ChevronLeft size={22} className="text-slate-800" />
-          </button>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
-              My Wishlist
-            </h1>
-            <p className="text-xs text-slate-500">
-              {wishlist.length} {wishlist.length === 1 ? "item" : "items"} saved
-            </p>
+      <div className="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200/60 mb-3">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 pt-4 pb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate(-1)}
+              className="w-10 h-10 flex items-center justify-center hover:bg-slate-200/70 rounded-full transition-colors -ml-1">
+              <ChevronLeft size={22} className="text-slate-800" />
+            </button>
+            <div>
+              <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
+                My Wishlist
+              </h1>
+              <p className="text-xs text-slate-500">
+                {wishlist.length} {wishlist.length === 1 ? "item" : "items"} saved
+              </p>
+            </div>
           </div>
+          {wishlist.length > 0 && (
+            <button
+              onClick={clearWishlist}
+              className="flex items-center gap-1.5 text-slate-600 text-xs font-semibold hover:bg-slate-200 px-3 py-2 rounded-lg transition-colors">
+              <Trash2 size={14} /> Clear
+            </button>
+          )}
         </div>
-        {wishlist.length > 0 && (
-          <button
-            onClick={clearWishlist}
-            className="flex items-center gap-1.5 text-slate-600 text-xs font-semibold hover:bg-slate-200 px-3 py-2 rounded-lg transition-colors">
-            <Trash2 size={14} /> Clear
-          </button>
-        )}
       </div>
 
-      <div className="px-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-8">
         {wishlist.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
             {wishlist.map((product) => (
               <ProductCard
                 key={product.id || product._id}

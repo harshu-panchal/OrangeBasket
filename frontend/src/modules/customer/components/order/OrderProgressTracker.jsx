@@ -99,25 +99,25 @@ const OrderProgressTracker = ({
 
       {/* ETA Display */}
       {status !== "delivered" && (
-        <div className="mt-8 pt-5 border-t border-slate-100">
-          <div className="flex items-center justify-between bg-emerald-50 rounded-2xl p-4 gap-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-                <Clock size={20} className="text-emerald-700" />
+        <div className="mt-6 pt-5 border-t border-slate-100">
+          <div className="flex items-center justify-between bg-emerald-50 rounded-2xl p-3 sm:p-4 gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0">
+                <Clock size={18} className="text-emerald-700" />
               </div>
-              <div>
-                <p className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-xs font-bold text-emerald-800 uppercase tracking-wider truncate">
                   Estimated Time
                 </p>
-                <p className="text-lg font-black text-emerald-900">{estimatedArrivalText}</p>
+                <p className="text-sm sm:text-lg font-black text-emerald-900 whitespace-nowrap">{estimatedArrivalText}</p>
               </div>
             </div>
-            <div className="text-right flex flex-col items-end gap-1">
+            <div className="text-right flex flex-col items-end gap-1 shrink-0">
               <div>
-                <p className="text-xs text-emerald-700 font-semibold">Arriving in</p>
-                <p className="text-2xl font-black text-emerald-900">{arrivingInText}</p>
+                <p className="text-[10px] sm:text-xs text-emerald-700 font-semibold">Arriving in</p>
+                <p className="text-lg sm:text-2xl font-black text-emerald-900 whitespace-nowrap">{arrivingInText}</p>
               </div>
-              <div className="inline-flex items-center rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200">
+              <div className="inline-flex items-center rounded-full bg-white/80 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200 whitespace-nowrap">
                 Total distance: {totalDistanceText}
               </div>
             </div>

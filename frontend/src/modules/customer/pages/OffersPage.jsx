@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Tag, Sparkles, Clock, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { customerApi } from "../services/customerApi";
 
 const OffersPage = () => {
@@ -38,22 +39,36 @@ const OffersPage = () => {
     return <Sparkles className="text-white" size={32} />;
   };
 
+  const handleOfferClick = async (offer) => {
+    const code = String(offer?.code || "").trim();
+    if (!code) {
+      toast.info("This offer is auto-applied at checkout.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success(`Coupon "${code}" copied! Apply it at checkout.`);
+    } catch {
+      toast.info(`Use coupon code "${code}" at checkout.`);
+    }
+  };
+
   const sortedLegacyOffers = [...legacyOffers]
     .filter((o) => o.status === "active")
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
-    <div className="relative z-10 py-4 w-full max-w-[1920px] mx-auto px-4 md:px-[50px] mt-10 md:mt-10">
+    <div className="relative z-10 pt-4 pb-16 md:py-8 w-full max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px]">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mb-4 text-left"
+        className="mb-6 md:mb-8 text-left"
       >
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-primary mb-3">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-primary mb-2">
           Best Offers for You
         </h1>
-        <p className="text-gray-500 text-lg font-medium">
+        <p className="text-gray-500 text-sm sm:text-base md:text-lg font-medium">
           Grab these exclusive deals before they expire!
         </p>
       </motion.div>
@@ -66,34 +81,35 @@ const OffersPage = () => {
 
       {/* Legacy offer cards (promo codes / first-order type) */}
       {!isLoading && sortedLegacyOffers.length > 0 && (
-        <div className="mt-14">
-          <h3 className="text-xl font-black text-slate-800 mb-4">
+        <div className="mt-6 md:mt-10">
+          <h3 className="text-lg sm:text-xl font-black text-slate-800 mb-4">
             Coupon deals
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {sortedLegacyOffers.map((offer) => (
               <div
                 key={offer._id}
-                className="relative overflow-hidden rounded-3xl group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+                onClick={() => handleOfferClick(offer)}
+                className="relative overflow-hidden rounded-3xl group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1"
               >
                 <div
                   className={`${styleToBg[offer.style] || styleToBg.blue
-                    } p-8 h-full flex flex-col justify-between text-white relative z-10`}
+                    } p-5 sm:p-7 h-full flex flex-col justify-between text-white relative z-10`}
                 >
                   <div>
-                    <div className="bg-white/20 p-3 rounded-2xl w-fit mb-6 backdrop-blur-md">
+                    <div className="bg-white/20 p-3 rounded-2xl w-fit mb-5 backdrop-blur-md">
                       {iconFor(offer.icon)}
                     </div>
-                    <h2 className="text-3xl font-black mb-3 leading-tight">
+                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-black mb-2 leading-tight">
                       {offer.title}
                     </h2>
-                    <p className="text-white/80 font-medium mb-8 leading-relaxed">
+                    <p className="text-white/85 text-sm sm:text-base font-medium mb-6 leading-relaxed">
                       {offer.description}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between mt-auto">
-                    <div className="flex flex-col items-end gap-2">
-                      <div className="bg-black/20 px-4 py-2 rounded-xl font-mono font-bold tracking-widest text-lg">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mt-auto">
+                    <div className="flex flex-col items-start gap-1.5 min-w-0">
+                      <div className="bg-black/25 px-3.5 py-2 rounded-xl font-mono font-bold tracking-wider text-sm sm:text-base break-all">
                         {offer.code || "AUTO-APPLIED"}
                       </div>
                       {offer.appliesOnOrderNumber && (
@@ -102,8 +118,16 @@ const OffersPage = () => {
                         </span>
                       )}
                     </div>
-                    <button className="h-12 w-12 bg-white rounded-full flex items-center justify-center text-primary transform transition-transform group-hover:rotate-[-45deg]">
-                      <ArrowRight size={24} />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOfferClick(offer);
+                      }}
+                      aria-label={`Apply ${offer.title}`}
+                      className="h-11 w-11 shrink-0 bg-white rounded-full flex items-center justify-center text-primary transform transition-transform group-hover:rotate-[-45deg]"
+                    >
+                      <ArrowRight size={20} />
                     </button>
                   </div>
                 </div>
@@ -116,11 +140,11 @@ const OffersPage = () => {
 
       {!isLoading &&
         sortedLegacyOffers.length === 0 && (
-          <div className="mt-16 p-8 bg-slate-100 rounded-[2.5rem] border border-slate-200 text-center">
-            <h3 className="text-2xl font-bold text-slate-800 mb-4">
+          <div className="mt-10 p-6 sm:p-10 bg-slate-50 rounded-3xl border border-slate-200 text-center">
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3">
               No active offers right now
             </h3>
-            <p className="text-slate-500 mb-4 max-w-md mx-auto">
+            <p className="text-slate-500 text-sm sm:text-base mb-2 max-w-md mx-auto">
               Check back soon. Our team is curating fresh deals for you.
             </p>
           </div>

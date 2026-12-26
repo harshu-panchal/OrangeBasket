@@ -81,8 +81,8 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
           const items = section.config?.banners?.items || [];
           if (!items.length) return null;
           return (
-            <div key={section._id || sectionKey} className="mt-2 md:mt-4">
-              <ExperienceBannerCarousel section={section} items={items} slideGap={12} fullWidth={true} />
+            <div key={section._id || sectionKey} className="mt-2 md:mt-4 rounded-2xl md:rounded-3xl overflow-hidden shadow-sm">
+              <ExperienceBannerCarousel section={section} items={items} />
             </div>
           );
         }
@@ -109,7 +109,7 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
               if (route.startsWith('/') || route.startsWith('?')) {
                 navigate(route);
               } else {
-                navigate(`/category/sub/${route}`);
+                navigate(`/subcategory/${route}`);
               }
             } else if (banner.linkType === 'product' && banner.linkValue) {
               let route = banner.linkValue.trim();
@@ -133,24 +133,24 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
             <div
               key={section._id || sectionKey}
               id={`section-${section._id}`}
-              className="-mx-4 md:-mx-8 lg:-mx-[50px] mt-6 mb-2"
+              className="mt-4 md:mt-6 mb-2"
             >
               {heading && (
-                <div className="flex items-center justify-between mb-1 px-4 md:px-8 lg:px-[50px]">
-                  <h3 className="text-base font-black text-[#1A1A1A]">
+                <div className="flex items-center justify-between mb-2.5 md:mb-3">
+                  <h3 className="text-base sm:text-lg font-black text-[#1A1A1A]">
                     {heading}
                   </h3>
                 </div>
               )}
-              <div className="relative z-10 flex overflow-x-auto gap-3 md:gap-4 px-4 sm:px-6 md:px-8 lg:px-[50px] pb-4 no-scrollbar snap-x snap-mandatory">
+              <div className="relative z-10 flex overflow-x-auto gap-3 md:gap-4 -mx-4 px-4 md:mx-0 md:px-0 pb-3 no-scrollbar snap-x snap-mandatory">
                 {items.map((banner, idx) => (
                   <div
                     key={idx}
-                    className="shrink-0 w-[85vw] sm:w-[75vw] md:w-[30%] lg:w-[28%] snap-center md:snap-start"
+                    className="shrink-0 w-[82%] sm:w-[48%] md:w-[32%] lg:w-[28%] snap-center md:snap-start"
                   >
                     <div
                       onClick={() => handleBannerClick(banner)}
-                      className="relative rounded-2xl overflow-hidden cursor-pointer shadow-[0_8px_20px_-8px_rgba(0,0,0,0.1)] border border-slate-100 aspect-[4/3] sm:aspect-[16/9] md:aspect-[3/2] group"
+                      className="relative rounded-2xl overflow-hidden cursor-pointer shadow-[0_8px_20px_-8px_rgba(0,0,0,0.1)] border border-slate-100 aspect-[16/10] sm:aspect-[16/9] group bg-slate-50"
                     >
                       <img
                         src={applyCloudinaryTransform(banner.imageUrl, "f_auto,q_auto,w_824,c_scale")}
@@ -203,31 +203,30 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
             <div
               key={section._id || sectionKey}
               id={`section-${section._id}`}
-              className="-mx-2 md:-mx-4 lg:-mx-6 px-2 md:px-4 lg:px-6"
             >
               {heading && (
-                <div className="mb-2">
-                  <h3 className="text-base font-black text-[#1A1A1A]">
+                <div className="mb-2.5 md:mb-3">
+                  <h3 className="text-base sm:text-lg font-black text-[#1A1A1A]">
                     {heading}
                   </h3>
                 </div>
               )}
-              <div className="rounded-3xl bg-white shadow-[0_18px_45px_rgba(15,23,42,0.06)] border border-slate-100 px-3.5 py-3">
-                <div className="grid grid-cols-4 gap-3">
+              <div className="rounded-3xl bg-white shadow-[0_12px_32px_rgba(15,23,42,0.05)] border border-slate-100 p-3.5 sm:p-5">
+                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-4">
                   {visibleItems.map((cat) => (
                     <button
                       key={cat._id}
-                      className="group flex flex-col items-center gap-1.5 focus:outline-none"
+                      className="group flex flex-col items-center gap-1.5 focus:outline-none min-w-0"
                       onClick={() => {
                         // Remember the header & section so back navigation can restore context
                         rememberExperienceReturn(section.headerId, section._id);
                         navigate(`/category/${cat._id}`);
                       }}
                     >
-                      <div className="relative aspect-square w-full rounded-2xl bg-[#F8F9FA] border border-slate-100/80 flex items-center justify-center overflow-hidden p-1 transition-all duration-200 group-hover:border-primary/40 group-hover:bg-white group-hover:shadow-[0_10px_25px_rgba(15,23,42,0.08)]">
+                      <div className="relative aspect-square w-full max-w-[110px] rounded-2xl bg-[#F8F9FA] border border-slate-100/80 flex items-center justify-center overflow-hidden p-1.5 transition-all duration-200 group-hover:border-primary/40 group-hover:bg-white group-hover:shadow-[0_10px_25px_rgba(15,23,42,0.08)]">
                         {cat.image ? (
                           <img
-                            src={applyCloudinaryTransform(cat.image, "f_auto,q_auto,w_160,c_scale")}
+                            src={applyCloudinaryTransform(cat.image, "f_auto,q_auto,w_180,c_scale")}
                             alt={cat.name}
                             loading="lazy"
                             decoding="async"
@@ -237,7 +236,7 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
                           <div className="h-6 w-6 rounded-full bg-slate-100" />
                         )}
                       </div>
-                      <div className="text-[11px] font-semibold text-slate-700 text-center leading-snug line-clamp-2 group-hover:text-primary">
+                      <div className="text-[11px] sm:text-xs font-semibold text-slate-700 text-center leading-snug line-clamp-2 group-hover:text-primary">
                         {cat.name}
                       </div>
                     </button>
@@ -271,21 +270,20 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
             <div
               key={section._id || sectionKey}
               id={`section-${section._id}`}
-              className="-mx-2 md:-mx-4 lg:-mx-6 px-2 md:px-4 lg:px-6"
             >
               {heading && (
-                <div className="mb-2">
-                  <h3 className="text-base font-black text-[#1A1A1A]">
+                <div className="mb-2.5 md:mb-3">
+                  <h3 className="text-base sm:text-lg font-black text-[#1A1A1A]">
                     {heading}
                   </h3>
                 </div>
               )}
-              <div className="rounded-3xl bg-white shadow-[0_18px_45px_rgba(15,23,42,0.06)] border border-slate-100 px-3.5 py-3">
-                <div className="grid grid-cols-4 gap-3">
+              <div className="rounded-3xl bg-white shadow-[0_12px_32px_rgba(15,23,42,0.05)] border border-slate-100 p-3.5 sm:p-5">
+                <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-4">
                   {visibleItems.map((cat) => (
                     <button
                       key={cat._id}
-                      className="group flex flex-col items-center gap-1.5 focus:outline-none"
+                      className="group flex flex-col items-center gap-1.5 focus:outline-none min-w-0"
                       onClick={() => {
                         rememberExperienceReturn(section.headerId, section._id);
                         const parentId =
@@ -305,10 +303,10 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
                         }
                       }}
                     >
-                      <div className="relative aspect-square w-full rounded-2xl bg-[#F8F9FA] border border-slate-100/80 flex items-center justify-center overflow-hidden p-1 transition-all duration-200 group-hover:border-primary/40 group-hover:bg-white group-hover:shadow-[0_10px_25px_rgba(15,23,42,0.08)]">
+                      <div className="relative aspect-square w-full max-w-[110px] rounded-2xl bg-[#F8F9FA] border border-slate-100/80 flex items-center justify-center overflow-hidden p-1.5 transition-all duration-200 group-hover:border-primary/40 group-hover:bg-white group-hover:shadow-[0_10px_25px_rgba(15,23,42,0.08)]">
                         {cat.image ? (
                           <img
-                            src={applyCloudinaryTransform(cat.image, "f_auto,q_auto,w_160,c_scale")}
+                            src={applyCloudinaryTransform(cat.image, "f_auto,q_auto,w_180,c_scale")}
                             alt={cat.name}
                             loading="lazy"
                             decoding="async"
@@ -318,7 +316,7 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
                           <div className="h-6 w-6 rounded-full bg-slate-100" />
                         )}
                       </div>
-                      <div className="text-[11px] font-semibold text-slate-700 text-center leading-snug line-clamp-2 group-hover:text-primary">
+                      <div className="text-[11px] sm:text-xs font-semibold text-slate-700 text-center leading-snug line-clamp-2 group-hover:text-primary">
                         {cat.name}
                       </div>
                     </button>
@@ -380,17 +378,17 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
               <div
                 key={section._id || sectionKey}
                 id={`section-${section._id}`}
-                className="-mx-4 md:-mx-8 lg:-mx-[50px] px-1 sm:px-2 md:px-3 mt-6 mb-2"
+                className="mt-4 md:mt-6 mb-2"
               >
                 {heading && (
-                  <div className="mb-3 px-3 md:px-5">
-                    <h3 className="text-base font-black text-[#1A1A1A]">
+                  <div className="mb-3">
+                    <h3 className="text-base sm:text-lg font-black text-[#1A1A1A]">
                       {heading}
                     </h3>
                   </div>
                 )}
                 <div
-                  className="relative z-10 flex overflow-x-auto gap-1.5 pb-1.5 no-scrollbar"
+                  className="relative z-10 flex overflow-x-auto gap-3 md:gap-4 -mx-4 px-4 md:mx-0 md:px-0 pb-2 no-scrollbar snap-x"
                   onScroll={(e) => {
                     if (!hasMore) return;
                     const node = e.currentTarget;
@@ -404,7 +402,7 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
                   {items.map((product) => (
                     <div
                       key={product._id || product.id}
-                      className="w-[138px] sm:w-[150px] md:w-[168px] shrink-0"
+                      className="w-[152px] sm:w-[172px] md:w-[192px] lg:w-[206px] shrink-0 snap-start"
                     >
                       <ProductCard product={product} compact={true} neutralBg={true} />
                     </div>
@@ -432,25 +430,23 @@ const SectionRenderer = ({ sections = [], productsById = {}, categoriesById = {}
             <div
               key={section._id || sectionKey}
               id={`section-${section._id}`}
-              className="-mx-4 md:-mx-8 lg:-mx-[50px] px-1 sm:px-2 md:px-3 mt-6"
+              className="mt-4 md:mt-6"
             >
               {heading && (
-                <div className="mb-3 px-3 md:px-5">
-                  <h3 className="text-base font-black text-[#1A1A1A]">
+                <div className="mb-3">
+                  <h3 className="text-base sm:text-lg font-black text-[#1A1A1A]">
                     {heading}
                   </h3>
                 </div>
               )}
               <div
                 className={cn(
-                  "grid gap-1.5 sm:gap-2.5",
+                  "grid gap-3 md:gap-4",
                   columns === 1
-                    ? "grid-cols-1"
+                    ? "grid-cols-1 sm:grid-cols-2"
                     : columns === 2
-                      ? "grid-cols-2"
-                      : columns === 3
-                        ? "grid-cols-3"
-                        : "grid-cols-2"
+                      ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                      : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
                 )}
               >
                 {items.map((product) => (

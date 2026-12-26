@@ -38,48 +38,51 @@ const CategoriesBannerCarousel = ({ banners, fallbackImage }) => {
     if (activeBanners.length === 0) return null;
 
     return (
-        <div className="block md:hidden w-full overflow-hidden rounded-2xl relative group">
+        <div className="block md:hidden w-full overflow-hidden rounded-2xl relative group mb-4">
             <div 
                 ref={scrollContainerRef}
                 className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar smooth-scroll w-full"
             >
-                {activeBanners.map((b, i) => (
-                    <div 
-                        key={i} 
-                        className="flex-shrink-0 w-full snap-start"
-                        onClick={() => {
-                            if (b.buttonLink && b.buttonLink !== '/') {
-                                // Redirect or navigate logic if necessary.
-                                // For now, we will just use Link or handle it inline.
-                                if (b.buttonLink.startsWith('http')) {
-                                    window.location.href = b.buttonLink;
-                                } else {
-                                    // Use React Router navigate if needed.
-                                }
-                            }
-                        }}
-                    >
-                        {b.buttonLink && b.buttonLink !== '/' ? (
-                            <Link to={b.buttonLink} className="block w-full cursor-pointer">
-                                <img
-                                    src={applyCloudinaryTransform(b.image, "f_auto,q_auto,w_800,c_scale")}
-                                    alt={b.title || "Promotional Banner"}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="w-full h-auto object-contain block"
-                                />
-                            </Link>
-                        ) : (
-                            <img
-                                src={applyCloudinaryTransform(b.image, "f_auto,q_auto,w_800,c_scale")}
-                                alt={b.title || "Promotional Banner"}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-auto object-contain block"
-                            />
-                        )}
-                    </div>
-                ))}
+                {activeBanners.map((b, i) => {
+                    const rawLink = typeof b.buttonLink === 'string' ? b.buttonLink.trim() : '';
+                    const hasLink = Boolean(rawLink && rawLink !== '/');
+                    const isExternal = /^https?:\/\//i.test(rawLink);
+                    const imgEl = (
+                        <img
+                            src={applyCloudinaryTransform(b.image, "f_auto,q_auto,w_1200,c_scale")}
+                            alt={b.title || "Promotional Banner"}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover block"
+                        />
+                    );
+
+                    return (
+                        <div
+                            key={i}
+                            className="flex-shrink-0 w-full snap-start aspect-[2/1] sm:aspect-[21/9] max-h-[340px] bg-slate-50"
+                        >
+                            {hasLink ? (
+                                isExternal ? (
+                                    <a
+                                        href={rawLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="block w-full h-full cursor-pointer"
+                                    >
+                                        {imgEl}
+                                    </a>
+                                ) : (
+                                    <Link to={rawLink} className="block w-full h-full cursor-pointer">
+                                        {imgEl}
+                                    </Link>
+                                )
+                            ) : (
+                                imgEl
+                            )}
+                        </div>
+                    );
+                })}
             </div>
             {activeBanners.length > 1 && (
                 <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5">
@@ -203,29 +206,31 @@ const CategoriesPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white pb-16 md:pt-[80px] font-sans">
+        <div className="min-h-screen bg-white pb-16 font-sans">
             {/* Header Area */}
-            <div className="sticky top-0 z-30 bg-white px-5 py-3 flex items-center justify-between border-b border-gray-100">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="p-1 -ml-1 hover:bg-slate-50 rounded-full transition-all"
-                >
-                    <ChevronLeft size={24} className="text-gray-900" />
-                </button>
-                <div className="flex flex-col items-center">
-                    <h1 className="text-lg font-black text-gray-900 tracking-tight leading-tight">All Categories</h1>
-                    <span className="text-[11px] text-gray-500 font-medium">Find everything you need</span>
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="p-1.5 -ml-1.5 hover:bg-slate-100 rounded-full transition-all"
+                    >
+                        <ChevronLeft size={24} className="text-gray-900" />
+                    </button>
+                    <div className="flex flex-col items-center">
+                        <h1 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight leading-tight">All Categories</h1>
+                        <span className="text-[11px] text-gray-500 font-medium">Find everything you need</span>
+                    </div>
+                    <button
+                        onClick={() => navigate('/search')}
+                        className="p-1.5 -mr-1.5 hover:bg-slate-100 rounded-full transition-all"
+                    >
+                        <Search size={22} className="text-gray-900" strokeWidth={2.5} />
+                    </button>
                 </div>
-                <button
-                    onClick={() => navigate('/search')}
-                    className="p-1.5 -mr-1 hover:bg-slate-50 rounded-full transition-all"
-                >
-                    <Search size={22} className="text-gray-900" strokeWidth={2.5} />
-                </button>
             </div>
 
-            <div className="max-w-[600px] mx-auto px-2 pt-4">
-                {/* Promotional Banner - Hidden on Desktop (md:hidden), Visible only on Mobile */}
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-8 pt-4 md:pt-6">
+                {/* Promotional Banner */}
                 {banner?.isVisible && (banner?.image || (banner?.banners && banner.banners.length > 0)) && (
                     <CategoriesBannerCarousel 
                         banners={banner?.banners} 
@@ -236,17 +241,12 @@ const CategoriesPage = () => {
                 {/* Categories List */}
                 <div className="mt-2">
                     {isLoading && (
-                        <div className="space-y-4 py-4">
-                            {[...Array(6)].map((_, idx) => (
-                                <div key={idx} className="flex items-center justify-between py-4 px-2">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-20 h-20 bg-slate-50/50 rounded-xl animate-pulse" />
-                                        <div className="space-y-2">
-                                            <div className="h-4 w-28 bg-slate-50 rounded animate-pulse" />
-                                            <div className="h-3 w-16 bg-slate-50 rounded animate-pulse" />
-                                        </div>
-                                    </div>
-                                    <div className="h-4 w-4 bg-slate-50 rounded animate-pulse" />
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4 py-4">
+                            {[...Array(12)].map((_, idx) => (
+                                <div key={idx} className="flex flex-col items-center p-3 rounded-3xl border border-slate-100 bg-slate-50/50 animate-pulse">
+                                    <div className="w-8 h-8 rounded-full bg-slate-200/70 mb-2" />
+                                    <div className="w-16 h-16 sm:w-20 sm:h-20 bg-slate-200/70 rounded-2xl mb-2" />
+                                    <div className="h-3 w-16 bg-slate-200/70 rounded" />
                                 </div>
                             ))}
                         </div>
@@ -261,7 +261,7 @@ const CategoriesPage = () => {
                     )}
 
                     {!isLoading && categories.length > 0 && (
-                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 pb-8">
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4 pb-8">
                             {categories.map((category, index) => {
                                 const theme = getCategoryTheme(index);
                                 const IconComponent = theme.icon;
@@ -269,29 +269,29 @@ const CategoriesPage = () => {
                                     <Link
                                         to={`/category/${category.id}`}
                                         key={category.id}
-                                        className={`flex flex-col items-center p-2 rounded-[40px] border ${theme.border} ${theme.bg} shadow-sm transition-transform active:scale-95 h-full`}
+                                        className={`flex flex-col items-center p-3 rounded-3xl border ${theme.border} ${theme.bg} shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all active:scale-95 h-full group`}
                                     >
-                                        <div className={`w-8 h-8 rounded-full ${theme.iconBg} flex items-center justify-center mb-2 z-10 -mt-1 shadow-sm flex-shrink-0`}>
+                                        <div className={`w-8 h-8 rounded-full ${theme.iconBg} flex items-center justify-center mb-2 shadow-sm flex-shrink-0`}>
                                             <IconComponent size={16} className={theme.iconColor} strokeWidth={2.5} />
                                         </div>
                                         
-                                        <div className="w-16 h-16 sm:w-20 sm:h-20 mb-2 flex items-center justify-center flex-shrink-0">
+                                        <div className="w-full max-w-[96px] aspect-square mb-2 p-1.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
                                             <img
-                                                src={applyCloudinaryTransform(category.image, "f_auto,q_auto,w_160,c_scale")}
+                                                src={applyCloudinaryTransform(category.image, "f_auto,q_auto,w_200,c_scale")}
                                                 alt={category.name}
                                                 loading="lazy"
                                                 decoding="async"
-                                                className="w-full h-full object-contain mix-blend-multiply scale-[1.35]"
+                                                className="w-full h-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
                                             />
                                         </div>
                                         
                                         <div className="flex flex-col items-center justify-start text-center w-full px-1 flex-grow">
-                                            <span className="font-bold text-[12px] leading-[1.1] text-slate-800 line-clamp-2 min-h-[26px] flex items-center justify-center">
+                                            <span className="font-bold text-xs sm:text-[13px] leading-tight text-slate-800 line-clamp-2 min-h-[30px] flex items-center justify-center">
                                                 {category.name}
                                             </span>
                                         </div>
                                         
-                                        <div className="mt-2 pb-1">
+                                        <div className="mt-1.5">
                                             <ChevronDown size={14} className={theme.arrowColor} strokeWidth={3} />
                                         </div>
                                     </Link>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { MessageCircle, Phone, Mail, ChevronDown, ChevronUp, FileText, ChevronLeft, PlusCircle, X, Send } from 'lucide-react';
 import { useToast } from '@shared/components/ui/Toast';
 import { useSettings } from '@core/context/SettingsContext';
@@ -15,14 +15,17 @@ const FAQ_CACHE_TTL_MS = 5 * 60 * 1000;
 
 const SupportPage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { showToast } = useToast();
     const { settings } = useSettings();
     const supportEmail = settings?.supportEmail || '';
-    const supportEmailShort = supportEmail ? (supportEmail.length > 12 ? supportEmail.slice(0, 12) + '...' : supportEmail) : 'support@...';
-    const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
+    const supportPhone = settings?.supportPhone || '';
+    const supportEmailShort = supportEmail ? (supportEmail.length > 12 ? supportEmail.slice(0, 12) + '...' : supportEmail) : 'Not configured';
+    const initialSubject = typeof location.state?.subject === 'string' ? location.state.subject : '';
+    const [isTicketModalOpen, setIsTicketModalOpen] = useState(Boolean(initialSubject));
     const [ticketLoading, setTicketLoading] = useState(false);
     const [ticketData, setTicketData] = useState({
-        subject: '',
+        subject: initialSubject,
         description: '',
         priority: 'medium'
     });
@@ -78,14 +81,16 @@ const SupportPage = () => {
 
     return (
         <div className="min-h-screen bg-white pb-24 font-['Outfit',_sans-serif]">
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
-                >
-                    <ChevronLeft size={22} className="text-slate-800" />
-                </button>
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">Help & Support</h1>
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 mb-4">
+                <div className="max-w-2xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
+                    >
+                        <ChevronLeft size={22} className="text-slate-800" />
+                    </button>
+                    <h1 className="text-xl font-bold text-slate-900 tracking-tight">Help & Support</h1>
+                </div>
             </div>
 
             <div className="max-w-2xl mx-auto px-4 pt-1 relative z-20 space-y-5">
@@ -99,8 +104,22 @@ const SupportPage = () => {
                         sub="Formal Request"
                         onClick={() => setIsTicketModalOpen(true)}
                     />
-                    <ContactCard emoji="📞" badgeBg="bg-blue-50/80 border-blue-100 text-blue-700" label="Call Us" sub="+91 98765..." />
-                    <ContactCard emoji="✉️" badgeBg="bg-purple-50/80 border-purple-100 text-purple-700" label="Email Us" sub={supportEmailShort} />
+                    <ContactCard
+                        emoji="📞"
+                        badgeBg="bg-blue-50/80 border-blue-100 text-blue-700"
+                        label="Call Us"
+                        sub={supportPhone || 'Not configured'}
+                        href={supportPhone ? `tel:${supportPhone}` : undefined}
+                        onClick={!supportPhone ? () => showToast('Support phone number is not configured yet', 'info') : undefined}
+                    />
+                    <ContactCard
+                        emoji="✉️"
+                        badgeBg="bg-purple-50/80 border-purple-100 text-purple-700"
+                        label="Email Us"
+                        sub={supportEmailShort}
+                        href={supportEmail ? `mailto:${supportEmail}` : undefined}
+                        onClick={!supportEmail ? () => showToast('Support email is not configured yet', 'info') : undefined}
+                    />
                 </div>
 
                 {/* FAQ Section */}
@@ -238,10 +257,10 @@ const SupportPage = () => {
     );
 };
 
-const ContactCard = ({ emoji, badgeBg, label, sub, to, onClick }) => {
+const ContactCard = ({ emoji, badgeBg, label, sub, to, href, onClick }) => {
     const CardContent = (
         <div
-            onClick={onClick}
+            onClick={href ? undefined : onClick}
             className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center gap-2 hover:bg-slate-50/80 transition-colors cursor-pointer group h-full"
         >
             <div className={cn("w-12 h-12 rounded-full border flex items-center justify-center shadow-2xs group-hover:scale-108 transition-transform", badgeBg)}>
@@ -254,7 +273,9 @@ const ContactCard = ({ emoji, badgeBg, label, sub, to, onClick }) => {
         </div>
     );
 
-    return to ? <Link to={to} className="block h-full">{CardContent}</Link> : CardContent;
+    if (to) return <Link to={to} className="block h-full">{CardContent}</Link>;
+    if (href) return <a href={href} className="block h-full">{CardContent}</a>;
+    return CardContent;
 };
 
 const FAQItem = ({ question, answer }) => {

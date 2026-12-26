@@ -6,6 +6,8 @@ import StoreClosedBanner from "./StoreClosedBanner";
 import { useLocation } from "../../context/LocationContext";
 import { useProductDetail } from "../../context/ProductDetailContext";
 import { useSettings } from "@core/context/SettingsContext";
+import { useAuth } from "@core/context/AuthContext";
+import { customerApi } from "../../services/customerApi";
 import { cn } from "@/lib/utils";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
@@ -17,6 +19,7 @@ import {
   shiftHex,
 } from "../../utils/headerTheme";
 import { CloudRain, Sun, Snowflake, Cloud, CloudLightning, Wind } from 'lucide-react';
+import Logo from "@/assets/Logo.png";
 
 const WeatherIconMap = {
     CloudRain,
@@ -97,11 +100,11 @@ function CategoryNavColumn({
         layout: { type: "spring", stiffness: 520, damping: 38, mass: 0.55 },
       }}
       onClick={() => onCategorySelect && onCategorySelect(cat)}
-      className="relative z-[2] flex min-w-[48px] shrink-0 cursor-pointer flex-col items-center gap-0.5 px-2 pb-0.5 pt-0.5 snap-start md:min-w-[58px]">
+      className="relative z-[2] flex min-w-[56px] shrink-0 cursor-pointer flex-col items-center gap-1 px-1.5 pb-1 pt-0.5 snap-start md:min-w-[68px]">
       <div 
         className={cn(
           "relative z-10 flex items-center justify-center rounded-full transition-all duration-300",
-          isActive ? "h-12 w-12 md:h-14 md:w-14 shadow-sm" : "h-11 w-11 md:h-12 md:w-12 opacity-90"
+          isActive ? "h-11 w-11 md:h-12 md:w-12 shadow-sm" : "h-10 w-10 md:h-11 md:w-11 opacity-90"
         )}
         style={{
           backgroundColor: `${iconColor}15`,
@@ -111,7 +114,7 @@ function CategoryNavColumn({
           (typeof cat.icon === "object" && cat.icon.$$typeof) ? (
           <cat.icon
             sx={{
-              fontSize: isActive ? { xs: 24, md: 28 } : { xs: 20, md: 24 },
+              fontSize: isActive ? { xs: 22, md: 24 } : { xs: 19, md: 21 },
               color: iconColor,
               transition: "color 0.2s, font-size 0.2s",
             }}
@@ -120,7 +123,7 @@ function CategoryNavColumn({
           <span 
             className="transition-all duration-300 drop-shadow-sm" 
             style={{ 
-              fontSize: isActive ? '26px' : '22px', 
+              fontSize: isActive ? '22px' : '19px', 
               filter: isActive ? 'none' : 'grayscale(15%) opacity(90%)' 
             }}
           >
@@ -140,12 +143,12 @@ function CategoryNavColumn({
         <span
           ref={labelRef}
           className={cn(
-            "relative z-10 mx-auto block max-w-[72px] truncate px-1 pb-0.5 text-center text-[8px] uppercase tracking-tight md:max-w-[88px] md:text-[10px]",
+            "relative z-10 mx-auto block max-w-[74px] truncate px-0.5 pb-0.5 text-center text-[10px] leading-tight tracking-tight md:max-w-[92px] md:text-[11px]",
             isActive ? "font-black" : "font-semibold",
           )}
           style={{
             color: isActive ? iconColor : (headerFontColor || "#111111"),
-            opacity: isActive ? 1 : 0.68,
+            opacity: isActive ? 1 : 0.72,
           }}>
           {cat.name}
         </span>
@@ -160,10 +163,13 @@ const MainLocationHeader = ({
   activeCategory,
   onCategorySelect,
   heroConfig,
+  onHeightChange,
 }) => {
   const { scrollY } = useScroll();
   const { t, language, setLanguage, languages } = useTranslation();
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const headerContainerRef = useRef(null);
   const desktopLangDropdownRef = useRef(null);
   const mobileLangDropdownRef = useRef(null);
 
@@ -194,11 +200,54 @@ const MainLocationHeader = ({
     useLocation();
   const { isOpen: isProductDetailOpen } = useProductDetail();
   const { settings } = useSettings();
+  const { isAuthenticated } = useAuth();
   const { cartCount } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const [unreadCount, setUnreadCount] = useState(0);
   const appName = settings?.appName || "App";
-  const logoUrl = settings?.logoUrl;
+  const logoUrl = settings?.logoUrl || Logo;
+  const isClosed = settings?.storeStatus?.isClosed === true;
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    customerApi
+      .getNotifications({ limit: 1 })
+      .then((res) => {
+        if (!active) return;
+        const count = Number(res?.data?.data?.unreadCount ?? res?.data?.result?.unreadCount ?? 0);
+        setUnreadCount(Number.isFinite(count) && count > 0 ? count : 0);
+      })
+      .catch(() => {
+        if (active) setUnreadCount(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [logoUrl]);
+
+  useEffect(() => {
+    if (!onHeightChange || !headerContainerRef.current) return;
+    const node = headerContainerRef.current;
+    const emitHeight = () => {
+      if (window.scrollY > 10) return;
+      const h = Math.ceil(node.getBoundingClientRect().height);
+      if (h > 0) onHeightChange(h);
+    };
+    emitHeight();
+    const ro = new ResizeObserver(emitHeight);
+    ro.observe(node);
+    window.addEventListener("resize", emitHeight);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", emitHeight);
+    };
+  }, [onHeightChange, isClosed, categories.length]);
 
   // Horizontal scroll for categories navigation
   const navRef = useRef(null);
@@ -341,21 +390,21 @@ const MainLocationHeader = ({
   }, []);
 
   // Smooth scroll interpolations
-  const headerTopPadding = useTransform(scrollY, [0, 160], [16, 16]);
+  const headerTopPadding = useTransform(scrollY, [0, 160], [10, 10]);
   const headerBottomPadding = useTransform(scrollY, [0, 160], [4, 4]);
   const headerRoundness = useTransform(scrollY, [0, 160], [0, 0]);
   const bgOpacity = useTransform(scrollY, [0, 160], [1, 1]);
 
   // Content animations
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-  const mobileTopHeight = useTransform(scrollY, [0, 80], ["96px", "0px"]);
+  const mobileTopMaxHeight = useTransform(scrollY, [0, 80], [130, 0]);
   const mobileTopOpacity = useTransform(scrollY, [0, 80], [1, 0]);
 
   const contentHeight = useTransform(scrollY, [0, 160], ["64px", "64px"]);
   const contentOpacity = useTransform(scrollY, [0, 160], [1, 1]);
-  const navHeight = useTransform(scrollY, [0, 200], ["80px", "80px"]);
+  const navHeight = useTransform(scrollY, [0, 200], ["82px", "82px"]);
   const navOpacity = useTransform(scrollY, [0, 200], [1, 1]);
-  const navMargin = useTransform(scrollY, [0, 200], [8, 8]);
+  const navMargin = useTransform(scrollY, [0, 200], [6, 6]);
   const categorySpacing = useTransform(scrollY, [0, 200], [3, 3]);
   const cartOpacity = useTransform(scrollY, [0, 110, 150], [1, 1, 1]);
   const cartScale = useTransform(scrollY, [0, 110, 150], [1, 1, 1]);
@@ -392,7 +441,7 @@ const MainLocationHeader = ({
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 z-[200] flex flex-col pointer-events-auto">
+      <div ref={headerContainerRef} className="fixed top-0 left-0 right-0 z-[200] flex flex-col pointer-events-auto">
         <StoreClosedBanner />
         <motion.div
           initial={false}
@@ -405,45 +454,48 @@ const MainLocationHeader = ({
             background: dynamicBgColor || "linear-gradient(to bottom, color-mix(in srgb, var(--primary) 8%, white) 0%, white 60%, white 100%)",
           }}
           className={cn(
-            "px-4 overflow-visible transform-gpu will-change-transform border-none shadow-none",
-            !dynamicBgColor && "border-b border-slate-100/60 shadow-[0_2px_15px_rgba(0,0,0,0.015)]"
+            "px-3 sm:px-4 md:px-6 lg:px-[50px] overflow-visible transform-gpu will-change-transform border-none shadow-none",
+            !dynamicBgColor && "border-b border-slate-100/70 shadow-[0_2px_15px_rgba(0,0,0,0.03)]"
           )}>
           {/* Subtle Glow Overlay */}
           <div className="absolute inset-0 bg-white/8 pointer-events-none" />
 
-
-
+          <div className="max-w-7xl mx-auto relative z-20">
           {/* Desktop/Tablet Header Layout (md and above) */}
-          <div className="hidden md:flex items-center justify-between relative z-20 px-2 lg:px-6 mb-8 mt-1">
+          <div className="hidden md:flex items-center justify-between gap-3 lg:gap-5 relative z-20 mb-2 mt-0.5">
             {/* Left Section: Logo + Location row */}
-            <div className="flex items-center gap-4 lg:gap-8">
+            <div className="flex items-center gap-3 lg:gap-5 min-w-0 shrink-0">
               <div
                 onClick={() => navigate("/")}
-                className="flex items-center gap-3 cursor-pointer group shrink-0">
-                <div className="group-hover:scale-110 transition-all duration-300 drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]">
-                  <img
-                    src={logoUrl || null}
-                    alt={`${appName} Logo`}
-                    loading="lazy"
-                    className="h-14 w-auto object-contain"
-                  />
+                className="flex items-center gap-2 cursor-pointer group shrink-0">
+                <div className="group-hover:scale-105 transition-transform duration-300">
+                  {!logoFailed && logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt={`${appName} Logo`}
+                      onError={() => setLogoFailed(true)}
+                      className="h-11 lg:h-12 w-auto max-w-[140px] object-contain"
+                    />
+                  ) : (
+                    <span className="text-xl font-black tracking-tight text-primary whitespace-nowrap">{appName}</span>
+                  )}
                 </div>
               </div>
 
               {/* Weather Widget (Desktop) */}
               {weatherEnabled && (
-                <div className="flex items-center gap-1.5 bg-blue-50/80 border border-blue-100/50 px-3 py-1.5 rounded-full text-blue-700 font-bold text-sm shadow-sm">
-                    {ActiveWeatherIcon && <ActiveWeatherIcon size={16} className="fill-current text-blue-500" />}
+                <div className="flex items-center gap-1 bg-blue-50/80 border border-blue-100/50 px-2 lg:px-2.5 py-1 rounded-full text-blue-700 font-bold text-xs shadow-sm shrink-0">
+                    {ActiveWeatherIcon && <ActiveWeatherIcon size={14} className="fill-current text-blue-500" />}
                     <span>{settings?.weather?.condition || 'Rain'}</span>
                 </div>
               )}
 
               {/* Location Block (Desktop inline row) */}
-              <div className="flex flex-col border-l border-black/10 pl-4 lg:pl-8 h-10 justify-center">
-                <div className="flex items-center gap-1.5 opacity-70">
+              <div className="flex flex-col border-l border-black/10 pl-3 lg:pl-4 h-10 justify-center min-w-0">
+                <div className="flex items-center gap-1 opacity-70">
                   <AccessTimeIcon sx={{ fontSize: 13, color: headerFontColor }} />
                   <span
-                    className="text-[11px] font-bold uppercase tracking-wider leading-none"
+                    className="text-[10px] lg:text-[11px] font-bold uppercase tracking-wider leading-none whitespace-nowrap"
                     style={{ color: headerFontColor }}
                   >
                     {currentLocation.time}
@@ -456,10 +508,10 @@ const MainLocationHeader = ({
                   onClick={() => {
                     setIsLocationOpen(true);
                   }}
-                  className="flex items-center gap-1 text-slate-900 hover:text-slate-700 cursor-pointer group active:scale-95 transition-all border-0 bg-transparent p-0 text-left">
+                  className="flex items-center gap-1 text-slate-900 hover:text-slate-700 cursor-pointer group active:scale-95 transition-all border-0 bg-transparent p-0 text-left min-w-0">
                   <LocationOnIcon sx={{ fontSize: 14, color: "inherit" }} />
                   <div
-                    className="text-[13px] font-bold leading-tight max-w-[250px] lg:max-w-[320px] truncate"
+                    className="text-xs lg:text-[13px] font-bold leading-tight max-w-[130px] lg:max-w-[200px] xl:max-w-[260px] truncate"
                     style={{ color: headerFontColor }}
                   >
                     {isFetchingLocation
@@ -474,37 +526,37 @@ const MainLocationHeader = ({
             </div>
 
             {/* Center Section: Search Bar */}
-            <div className="flex-1 max-w-[450px] lg:max-w-2xl px-6">
+            <div className="flex-1 min-w-0 max-w-xl px-1 lg:px-4">
               <motion.div
                 onClick={handleSearchClick}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
-                className="bg-white rounded-full px-4 h-11 border border-[#FF8200]/70 shadow-[0_0_10px_rgba(255,130,0,0.2)] flex items-center transition-all duration-200 focus-within:ring-2 focus-within:ring-[#FF8200]/40 cursor-pointer hover:shadow-[0_0_14px_rgba(255,130,0,0.3)]">
+                className="bg-white rounded-full px-3.5 h-10 lg:h-11 border border-[#FF8200]/70 shadow-[0_0_10px_rgba(255,130,0,0.16)] flex items-center transition-all duration-200 focus-within:ring-2 focus-within:ring-[#FF8200]/40 cursor-pointer hover:shadow-[0_0_14px_rgba(255,130,0,0.28)]">
                 <SearchIcon sx={{ color: "#FF8200", fontSize: 20 }} />
                 <input
                   type="text"
                   placeholder={searchPlaceholder || "Search Products..."}
                   readOnly
-                  className="flex-1 bg-transparent border-none outline-none pl-2 text-slate-800 font-semibold placeholder:text-slate-400 text-[15px] cursor-pointer"
+                  className="flex-1 min-w-0 bg-transparent border-none outline-none pl-2 text-slate-800 font-semibold placeholder:text-slate-400 text-sm cursor-pointer"
                 />
-                <div className="flex items-center gap-2 border-l border-slate-200/60 pl-3">
-                  <MicIcon sx={{ color: "#64748b", fontSize: 20 }} />
+                <div className="flex items-center gap-2 border-l border-slate-200/60 pl-2.5 shrink-0">
+                  <MicIcon sx={{ color: "#64748b", fontSize: 19 }} />
                 </div>
               </motion.div>
             </div>
 
             {/* Right Section: Action Icons */}
-            <div className="flex items-center gap-5 lg:gap-8 shrink-0">
+            <div className="flex items-center gap-2.5 lg:gap-4 shrink-0">
               {/* Language Selector Dropdown */}
               <div className="relative" ref={desktopLangDropdownRef}>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200/60 bg-slate-50/50 hover:bg-slate-100/60 transition-all text-slate-700 hover:text-slate-900 cursor-pointer text-xs font-bold shadow-3xs"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200/60 bg-slate-50/70 hover:bg-slate-100/80 transition-all text-slate-700 hover:text-slate-900 cursor-pointer text-xs font-bold shadow-3xs"
                 >
-                  <LanguageIcon sx={{ fontSize: 16 }} className="text-slate-500" />
-                  <span>{languages.find(l => l.code === language)?.flag}</span>
+                  <LanguageIcon sx={{ fontSize: 15 }} className="text-slate-500" />
+                  <span className="hidden lg:inline">{languages.find(l => l.code === language)?.flag}</span>
                   <span className="uppercase text-[11px]">{language}</span>
                   <ChevronDownIcon sx={{ fontSize: 14, opacity: 0.5 }} className={cn("transition-transform duration-200", isLangDropdownOpen ? "rotate-180" : "")} />
                 </motion.button>
@@ -539,88 +591,100 @@ const MainLocationHeader = ({
               </div>
 
               <motion.button
-                whileHover={{ scale: 1.15, rotate: 5 }}
+                whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => navigate("/wishlist")}
-                className="transition-all hover:text-red-500 relative group"
+                aria-label="Wishlist"
+                className="p-1.5 rounded-full hover:bg-slate-100/70 transition-all relative group"
                 style={{ color: headerFontColor }}
               >
-                <FavoriteBorderOutlinedIcon sx={{ fontSize: 24 }} />
+                <FavoriteBorderOutlinedIcon sx={{ fontSize: 22 }} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center border-2 border-white shadow-sm transition-transform group-hover:-translate-y-0.5 animate-in zoom-in duration-300">
+                  <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[9px] font-black min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                     {wishlistCount}
                   </span>
                 )}
               </motion.button>
 
               <motion.button
-                whileHover={{ scale: 1.15, rotate: 5 }}
+                whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => navigate("/notifications")}
-                className="transition-all hover:text-slate-700 relative group"
+                aria-label="Notifications"
+                className="p-1.5 rounded-full hover:bg-slate-100/70 transition-all relative group"
                 style={{ color: headerFontColor }}
               >
-                <NotificationsNoneOutlinedIcon sx={{ fontSize: 24 }} />
+                <NotificationsNoneOutlinedIcon sx={{ fontSize: 22 }} />
+                {isAuthenticated && unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-[#FF8200] text-white text-[9px] font-black min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </motion.button>
 
               <motion.button
-                whileHover={{ scale: 1.15, rotate: -5 }}
+                whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => navigate("/checkout")}
-                className="transition-all hover:text-slate-700 relative group"
+                aria-label="Cart"
+                className="p-1.5 rounded-full hover:bg-slate-100/70 transition-all relative group"
                 style={{ color: headerFontColor }}
               >
-                <ShoppingCartOutlinedIcon sx={{ fontSize: 24 }} />
+                <ShoppingCartOutlinedIcon sx={{ fontSize: 22 }} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-yellow-400 text-brand-900 text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center border-2 border-white shadow-sm transition-transform group-hover:-translate-y-0.5 animate-in zoom-in duration-300">
+                  <span className="absolute -top-0.5 -right-0.5 bg-yellow-400 text-brand-900 text-[9px] font-black min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                     {cartCount}
                   </span>
                 )}
               </motion.button>
 
               <motion.button
-                whileHover={{ scale: 1.15 }}
-                whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
                 onClick={() => navigate("/profile")}
-                className="lg:bg-slate-100/60 p-1.5 lg:rounded-full hover:bg-slate-200/50 transition-all"
+                aria-label="Profile"
+                className="bg-slate-100/70 p-1 rounded-full hover:bg-slate-200/70 transition-all"
                 style={{ color: headerFontColor }}
               >
-                <AccountCircleOutlinedIcon sx={{ fontSize: 28 }} />
+                <AccountCircleOutlinedIcon sx={{ fontSize: 26 }} />
               </motion.button>
             </div>
           </div>
 
           {/* Mobile Header Layout (MOBILE ONLY) */}
-          <div className="md:hidden pt-1 pb-1.5 space-y-1.5 select-none">
+          <div className="md:hidden pt-0.5 pb-1 space-y-1.5 select-none">
             {/* Top row: Logo/Branding + Bell Button */}
             <motion.div
               style={{
-                height: mobileTopHeight,
+                maxHeight: mobileTopMaxHeight,
                 opacity: mobileTopOpacity,
                 overflow: "hidden"
               }}
               className="flex flex-col gap-1.5"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
               {/* Brand Logo & Name */}
-              <div onClick={() => navigate("/")} className="flex items-center gap-2.5 cursor-pointer">
-                <img
-                  src={logoUrl || null}
-                  alt="Orange Basket"
-                  className="h-14 w-auto object-contain shrink-0"
-                />
-                <div className="flex flex-col justify-center text-left">
-                  <span className="text-[18px] font-black text-[#FF8200] leading-none tracking-tight">Orange</span>
-                  <div className="flex items-center gap-2 mt-[1px]">
-                    <span className="text-[18px] font-black text-[#2E7D32] leading-none tracking-tight">Basket</span>
+              <div onClick={() => navigate("/")} className="flex items-center gap-2 cursor-pointer min-w-0">
+                {!logoFailed && logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={appName}
+                    onError={() => setLogoFailed(true)}
+                    className="h-11 w-11 object-contain shrink-0"
+                  />
+                ) : null}
+                <div className="flex flex-col justify-center text-left min-w-0">
+                  <div className="flex items-center gap-1.5 leading-none">
+                    <span className="text-[16px] font-black text-[#FF8200] leading-none tracking-tight">Orange</span>
+                    <span className="text-[16px] font-black text-[#2E7D32] leading-none tracking-tight">Basket</span>
                     {weatherEnabled && (
-                      <div className="flex items-center gap-1 bg-blue-50/80 border border-blue-100/50 px-1.5 py-0.5 rounded-full shadow-3xs">
-                        {ActiveWeatherIcon && <ActiveWeatherIcon size={12} className="text-blue-500" />}
-                        <span className="text-[9px] font-bold text-blue-700 leading-none">{settings?.weather?.condition || 'Rain'}</span>
+                      <div className="flex items-center gap-1 bg-blue-50/80 border border-blue-100/50 px-1.5 py-0.5 rounded-full shadow-3xs shrink-0">
+                        {ActiveWeatherIcon && <ActiveWeatherIcon size={10} className="text-blue-500" />}
+                        <span className="text-[8.5px] font-bold text-blue-700 leading-none">{settings?.weather?.condition || 'Rain'}</span>
                       </div>
                     )}
                   </div>
-                  <span className="text-[11px] font-black text-[#5D7E68] tracking-wide mt-1 leading-none">
+                  <span className="text-[10px] font-black text-[#5D7E68] tracking-wide mt-0.5 leading-none">
                     Fresh. Fast. Reliable.
                   </span>
                 </div>
@@ -667,12 +731,15 @@ const MainLocationHeader = ({
                 {/* Notification Bell Button */}
                 <button
                   onClick={() => navigate("/notifications")}
+                  aria-label="Notifications"
                   className="w-10 h-10 rounded-full bg-white border border-slate-100 flex items-center justify-center relative cursor-pointer active:scale-95 transition-all text-slate-800 shadow-3xs"
                 >
                   <NotificationsNoneOutlinedIcon sx={{ fontSize: 22 }} />
-                  <span className="absolute -top-0.5 -right-0.5 bg-[#FF8200] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">
-                    3
-                  </span>
+                  {isAuthenticated && unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 bg-[#FF8200] text-white text-[9px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center border border-white">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
                 </button>
               </div>
             </div>
@@ -766,7 +833,7 @@ const MainLocationHeader = ({
             <motion.div
               ref={navRef}
               style={{ height: navHeight, opacity: navOpacity, marginTop: navMargin }}
-              className="relative z-10 -mx-2 hidden md:flex items-end gap-4 overflow-x-auto overflow-y-visible px-4 pb-0 no-scrollbar"
+              className="relative z-10 hidden md:flex items-end gap-3 lg:gap-4 overflow-x-auto overflow-y-visible px-1 pb-0 no-scrollbar"
             >
               {categories.map((cat) => (
                 <CategoryNavColumn
@@ -790,6 +857,7 @@ const MainLocationHeader = ({
                 <ChevronRightIcon sx={{ fontSize: 18 }} />
               </button>
             )}
+          </div>
           </div>
 
           {/* Background Decorative patterns */}

@@ -20,9 +20,9 @@ const CheckoutRecommendedProducts = React.memo(function CheckoutRecommendedProdu
       <h3 className="font-black text-slate-800 text-lg mb-4">
         You might also like
       </h3>
-      <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar -mx-4 px-4 snap-x">
+      <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar -mx-4 px-4 snap-x">
         {products.map((product) => (
-          <div key={product.id} className="flex-shrink-0 w-[126px] sm:w-[136px] md:w-[160px] snap-start">
+          <div key={product.id} className="flex-shrink-0 w-[152px] sm:w-[172px] md:w-[184px] snap-start">
             <ProductCard product={product} compact={true} />
           </div>
         ))}

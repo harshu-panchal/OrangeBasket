@@ -167,9 +167,50 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const clearWishlist = async () => {
-    // Clearing wishlist might not have a dedicated API, usually it's individual removes
-    // or a clear endpoint. If no clear endpoint, we can't easily sync but let's assume local clearing first.
-    setWishlist([]);
+    if (!isAuthenticated) {
+      setWishlist([]);
+      return;
+    }
+
+    const ids = wishlist
+      .map((item) => item.id || item._id)
+      .filter(Boolean);
+
+    if (ids.length === 0) {
+      setWishlist([]);
+      return;
+    }
+
+    setLoading(true);
+    let hadError = false;
+    let lastProducts = null;
+    try {
+      for (const id of ids) {
+        try {
+          const response = await customerApi.removeFromWishlist(id);
+          lastProducts = response?.data?.result?.products ?? lastProducts;
+        } catch (error) {
+          hadError = true;
+          console.error("Error clearing wishlist item on backend", id, error);
+        }
+      }
+
+      if (hadError) {
+        await fetchFullWishlist();
+      } else {
+        const mapped = Array.isArray(lastProducts)
+          ? lastProducts.map((p) => ({
+              ...p,
+              id: p._id,
+              image: p.mainImage,
+            }))
+          : [];
+        setWishlist(mapped);
+        setIsFullDataFetched(true);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const wishlistValue = useMemo(() => ({

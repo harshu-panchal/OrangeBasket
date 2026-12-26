@@ -51,17 +51,19 @@ const OrdersPage = () => {
 
     return (
         <div className="min-h-screen bg-white pb-24 font-['Outfit',_sans-serif]">
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
-                >
-                    <ChevronLeft size={22} className="text-slate-800" />
-                </button>
-                <h1 className="text-xl font-semibold text-slate-900 tracking-tight">My Orders</h1>
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 mb-4">
+                <div className="max-w-3xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
+                    >
+                        <ChevronLeft size={22} className="text-slate-800" />
+                    </button>
+                    <h1 className="text-xl font-semibold text-slate-900 tracking-tight">My Orders</h1>
+                </div>
             </div>
 
-            <div className="space-y-4 px-4 pb-2">
+            <div className="max-w-3xl mx-auto space-y-4 px-4 pb-2">
                 {orders.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
                         <Package size={56} className="text-slate-300 mb-4" />
@@ -136,7 +138,7 @@ const OrdersPage = () => {
                                 </div>
 
                                 <div className="border-t border-slate-100 pt-3 flex justify-between items-center gap-3">
-                                    <div className="text-[11px] text-slate-500 font-medium truncate max-w-[230px]">
+                                    <div className="text-[11px] sm:text-xs text-slate-500 font-medium truncate flex-1 min-w-0">
                                         {order.items.map((i) => i.name).join(', ')}
                                     </div>
                                     <div className="flex items-center gap-1.5 shrink-0">

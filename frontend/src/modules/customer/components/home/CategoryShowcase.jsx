@@ -29,42 +29,44 @@ const CategoryShowcase = ({ categoryMap, subcategoryMap }) => {
   };
 
   return (
-    <div className="w-full bg-white pb-6">
-      {categoriesWithSubcategories.map((category) => (
-        <div key={category._id} className="mb-6">
-          <div className="px-4 mb-3">
-            <h3 className="text-[17px] font-bold text-slate-800 tracking-tight">
-              {category.name}
-            </h3>
-          </div>
-          
-          <div className="px-4 grid grid-cols-4 gap-3 sm:gap-4">
-            {category.children.map((sub) => (
-              <div 
-                key={sub._id} 
-                onClick={() => handleSubcategoryClick(category._id, sub._id)}
-                className="flex flex-col items-center gap-1.5 cursor-pointer group"
-              >
-                <div 
-                  className="w-full aspect-[4/5] rounded-[14px] bg-[#eff6f5] flex items-center justify-center p-2 transition-all relative overflow-hidden"
+    <div className="w-full bg-white py-4 md:py-6">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px]">
+        {categoriesWithSubcategories.map((category) => (
+          <div key={category._id} className="mb-6 md:mb-8 last:mb-0">
+            <div className="mb-3 md:mb-4">
+              <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-800 tracking-tight">
+                {category.name}
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-3.5 md:gap-4">
+              {category.children.map((sub) => (
+                <div
+                  key={sub._id}
+                  onClick={() => handleSubcategoryClick(category._id, sub._id)}
+                  className="flex flex-col items-center gap-1.5 cursor-pointer group min-w-0"
                 >
-                  <img
-                    src={applyCloudinaryTransform(sub.image || "https://cdn-icons-png.flaticon.com/128/2321/2321801.png", "f_auto,q_auto,w_200,dpr_auto")}
-                    srcSet={buildCloudinarySrcSet(sub.image || "https://cdn-icons-png.flaticon.com/128/2321/2321801.png", [{ w: 100 }, { w: 200 }])}
-                    sizes="(max-width: 768px) 100px, 200px"
-                    alt={sub.name}
-                    loading="lazy"
-                    className="absolute inset-0 w-full h-full p-2 m-auto object-contain group-hover:scale-110 transition-transform duration-300 mix-blend-multiply"
-                  />
+                  <div
+                    className="w-full aspect-square rounded-2xl bg-[#eff6f5] flex items-center justify-center p-2 transition-all relative overflow-hidden border border-transparent group-hover:border-primary/30 group-hover:shadow-sm"
+                  >
+                    <img
+                      src={applyCloudinaryTransform(sub.image || "https://cdn-icons-png.flaticon.com/128/2321/2321801.png", "f_auto,q_auto,w_220,dpr_auto")}
+                      srcSet={buildCloudinarySrcSet(sub.image || "https://cdn-icons-png.flaticon.com/128/2321/2321801.png", [{ w: 120 }, { w: 220 }])}
+                      sizes="(max-width: 640px) 24vw, (max-width: 1024px) 16vw, 130px"
+                      alt={sub.name}
+                      loading="lazy"
+                      className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-300 mix-blend-multiply"
+                    />
+                  </div>
+                  <span className="text-[11px] sm:text-xs font-semibold text-[#3e4152] text-center leading-tight line-clamp-2 px-0.5 group-hover:text-primary transition-colors">
+                    {sub.name}
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#3e4152] text-center leading-[1.1] line-clamp-2 px-0.5">
-                  {sub.name}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 };

@@ -25,12 +25,12 @@ const CheckoutCartSummary = React.memo(function CheckoutCartSummary({
         <React.Fragment key={`${item.id}::${String(item.variantSku || "").trim()}`}>
         <div
           className="flex items-start gap-3 pb-4 border-b border-slate-100 last:border-0 last:pb-0">
-          <div className="h-20 w-20 rounded-xl overflow-hidden bg-slate-50 flex-shrink-0">
+          <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 p-1">
             <img
               src={applyCloudinaryTransform(item.image)}
               alt={item.name}
               loading="lazy"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </div>
           <div className="flex-1 min-w-0">
@@ -103,7 +103,7 @@ const CheckoutCartSummary = React.memo(function CheckoutCartSummary({
         
         {/* Render Kit Addons if any */}
         {item.kitAddons && Array.isArray(item.kitAddons) && item.kitAddons.length > 0 && (
-          <div className="ml-[92px] -mt-2 mb-4 bg-orange-50/50 rounded-xl p-3 border border-orange-100">
+          <div className="ml-0 sm:ml-[92px] -mt-2 mb-4 bg-orange-50/50 rounded-xl p-3 border border-orange-100">
             <h5 className="text-[10px] font-black text-orange-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <Plus size={10} className="text-orange-500" /> Included Add-ons
             </h5>

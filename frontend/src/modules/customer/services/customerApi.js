@@ -161,6 +161,9 @@ export const customerApi = {
   // Notifications
   getNotifications: (params) => axiosInstance.get("/notifications", { params }),
   markNotificationsRead: () => axiosInstance.patch("/notifications/read"),
+  getNotificationPreferences: () => axiosInstance.get("/push/preferences"),
+  updateNotificationPreferences: (data) =>
+    axiosInstance.patch("/push/preferences", data),
 
   // Kits
   getKitHomeData: (params) => getWithDedupe("/kits/home-data", params),

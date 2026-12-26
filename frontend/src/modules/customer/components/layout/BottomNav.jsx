@@ -82,22 +82,22 @@ const BottomNav = () => {
                                 key={item.path}
                                 to={item.path}
                                 className={cn(
-                                    "flex flex-col items-center justify-center gap-0.5 px-1 py-1 rounded-xl transition-all duration-200 flex-1 min-w-0",
+                                    "flex flex-col items-center justify-center gap-0.5 px-1 py-1 min-h-[44px] rounded-xl transition-all duration-200 flex-1 min-w-0",
                                     isActive
                                         ? "text-[#ff5500] font-extrabold"
                                         : "text-slate-500 hover:text-slate-700 font-medium"
                                 )}
                             >
                                 <motion.div
-                                    animate={{ scale: isActive ? 1.15 : 1, y: isActive ? -1 : 0 }}
+                                    animate={{ scale: isActive ? 1.1 : 1, y: isActive ? -1 : 0 }}
                                     transition={{ type: "spring", stiffness: 400, damping: 15 }}
                                     className={cn(
-                                        "flex items-center justify-center p-1 rounded-xl transition-colors",
+                                        "flex items-center justify-center p-1.5 rounded-xl transition-colors",
                                         isActive ? "bg-[#fff0e6]" : ""
                                     )}
                                 >
                                     <item.icon
-                                        size={18}
+                                        size={19}
                                         strokeWidth={isActive ? 2.5 : 2}
                                         className={cn("transition-colors shrink-0", isActive ? "text-[#ff5500]" : "text-slate-500")}
                                     />

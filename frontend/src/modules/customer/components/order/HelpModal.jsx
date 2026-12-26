@@ -1,9 +1,14 @@
 import React, { useEffect } from 'react';
 import { X, MessageCircle, Phone, ChevronRight, AlertCircle, PackageX, Truck, PlusCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
+import { useSettings } from '@core/context/SettingsContext';
 
 const HelpModal = ({ isOpen, onClose }) => {
+    const navigate = useNavigate();
+    const { settings } = useSettings();
+    const supportPhone = settings?.supportPhone || '';
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden';
@@ -54,7 +59,15 @@ const HelpModal = ({ isOpen, onClose }) => {
 
                                 <div className="space-y-3 mb-8">
                                     {issues.map((item, idx) => (
-                                        <button key={idx} className="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-100 hover:border-brand-200 hover:bg-brand-50/50 transition-all group">
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() => {
+                                                onClose();
+                                                navigate('/help', { state: { subject: item.label } });
+                                            }}
+                                            className="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-100 hover:border-brand-200 hover:bg-brand-50/50 transition-all group"
+                                        >
                                             <div className="flex items-center gap-4">
                                                 <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 group-hover:bg-white group-hover:text-primary transition-colors">
                                                     <item.icon size={20} />
@@ -70,15 +83,25 @@ const HelpModal = ({ isOpen, onClose }) => {
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
-                                    <Link to="/support" className="col-span-2 py-3.5 rounded-xl border-2 border-primary text-primary font-bold flex items-center justify-center gap-2 hover:bg-brand-50 transition-colors shadow-lg shadow-brand-50">
+                                    <Link to="/help" onClick={onClose} className="col-span-2 py-3.5 rounded-xl border-2 border-primary text-primary font-bold flex items-center justify-center gap-2 hover:bg-brand-50 transition-colors shadow-lg shadow-brand-50">
                                         <PlusCircle size={18} /> Raise a Ticket
                                     </Link>
-                                    <Link to="/chat" className="py-3.5 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors">
+                                    <Link to="/chat" onClick={onClose} className="py-3.5 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors">
                                         <MessageCircle size={18} /> Chat Us
                                     </Link>
-                                    <button className="py-3.5 rounded-xl border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors">
-                                        <Phone size={18} /> Call Us
-                                    </button>
+                                    {supportPhone ? (
+                                        <a href={`tel:${supportPhone}`} className="py-3.5 rounded-xl border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors">
+                                            <Phone size={18} /> Call Us
+                                        </a>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => toast.info('Support phone number is not available right now')}
+                                            className="py-3.5 rounded-xl border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors"
+                                        >
+                                            <Phone size={18} /> Call Us
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </motion.div>

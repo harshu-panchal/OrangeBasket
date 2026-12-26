@@ -103,13 +103,13 @@ const CustomerAuth = () => {
 
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4 py-8 font-['Outfit',_sans-serif]">
-            <div className="w-full max-w-[380px] bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-50">
+            <div className="w-full max-w-[380px] bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-50">
                 {/* Logo */}
-                <div className="flex flex-col items-center justify-center mb-6">
+                <div className="flex flex-col items-center justify-center mb-5 sm:mb-6">
                     <img 
                         src={settings?.logoUrl || "/bg%20remove%20logo%20.png"} 
                         alt="Logo" 
-                        className="h-28 w-auto object-contain" 
+                        className="h-20 sm:h-28 w-auto object-contain" 
                     />
                 </div>
 

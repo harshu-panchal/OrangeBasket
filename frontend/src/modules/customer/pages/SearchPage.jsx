@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation as useRouterLocation } from 'react-router-dom';
 import { Search, Mic, ArrowLeft, X, TrendingUp, ChevronRight, History, SlidersHorizontal, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 import { customerApi } from '../services/customerApi';
 import ProductCard from '../components/shared/ProductCard';
 import { useProductDetail } from '../context/ProductDetailContext';
@@ -148,7 +149,7 @@ const SearchPage = () => {
     const handleVoiceSearch = () => {
         const SpeechRecognition = window.SpeechRecognition || window['webkitSpeechRecognition'];
         if (!SpeechRecognition) {
-            alert('Voice search is not supported in your browser. Please try Chrome.');
+            toast.error('Voice search is not supported in your browser. Please try Chrome.');
             return;
         }
 
@@ -183,7 +184,7 @@ const SearchPage = () => {
             console.error('Speech recognition error:', event.error);
             setIsListening(false);
             if (event.error === 'not-allowed') {
-                alert('Microphone access denied. Please enable it in your browser settings.');
+                toast.error('Microphone access denied. Please enable it in your browser settings.');
             } else {
                 console.warn('Voice recognition stopped due to error:', event.error);
             }
@@ -394,7 +395,7 @@ const SearchPage = () => {
         <div className="min-h-screen bg-white font-outfit">
             {/* Header / Search Input */}
             <div className={cn(
-                "sticky top-0 z-50 bg-linear-to-r from-primary to-[var(--brand-400)] shadow-[0_4px_20px_rgba(0,0,0,0.12)] relative",
+                "sticky top-0 z-50 bg-linear-to-r from-primary to-[var(--brand-400)] shadow-[0_4px_20px_rgba(0,0,0,0.12)]",
                 isProductDetailOpen && "hidden md:block"
             )}>
                 {/* Decorative background elements */}
@@ -778,13 +779,13 @@ const SearchPage = () => {
                                     See All <ChevronRight size={14} strokeWidth={3} />
                                 </button>
                             </div>
-                            <div className="flex gap-2 md:gap-4 overflow-x-auto no-scrollbar -mx-5 px-5 pb-3 snap-x">
+                            <div className="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar -mx-5 px-5 pb-3 snap-x">
                                 {isLowestPriceLoading && lowestPriceProducts.length === 0 ? (
                                     [...Array(4)].map((_, i) => (
-                                        <div key={i} className="min-w-[126px] sm:min-w-[136px] md:min-w-[148px] h-52 md:h-64 bg-slate-50 rounded-2xl animate-pulse" />
+                                        <div key={i} className="w-[152px] sm:w-[172px] md:w-[192px] shrink-0 h-56 md:h-64 bg-slate-50 rounded-2xl animate-pulse" />
                                     ))
                                 ) : lowestPriceProducts.map((product) => (
-                                    <div key={product.id} className="min-w-[126px] sm:min-w-[136px] md:min-w-[148px] snap-start h-full">
+                                    <div key={product.id} className="w-[152px] sm:w-[172px] md:w-[192px] shrink-0 snap-start h-full">
                                         <ProductCard product={product} compact={isMobile} className="h-full w-full" />
                                     </div>
                                 ))}

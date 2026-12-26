@@ -243,6 +243,9 @@ function parseImageList(input) {
 }
 
 function applyMediaFields(productData) {
+  const hasExplicitEmptyMainImage =
+    Object.prototype.hasOwnProperty.call(productData, "mainImage") &&
+    productData.mainImage === "";
   const explicitMainImage = normalizeUrl(productData.mainImage || productData.mainImageUrl);
   const galleryImages = parseImageList(productData.galleryImages);
   const genericImages = parseImageList(productData.images);
@@ -253,6 +256,8 @@ function applyMediaFields(productData) {
   } else if (mergedGallery.length > 0) {
     productData.mainImage = mergedGallery[0];
     mergedGallery.shift();
+  } else if (hasExplicitEmptyMainImage) {
+    productData.mainImage = "";
   } else {
     delete productData.mainImage;
   }
@@ -262,6 +267,23 @@ function applyMediaFields(productData) {
   } else if (!Array.isArray(productData.galleryImages)) {
     productData.galleryImages = [];
   }
+}
+
+function mergeVariantImages(existingImages, uploadedEntries = []) {
+  const merged = Array.isArray(existingImages) ? [...existingImages] : [];
+  const legacyEntries = [];
+
+  for (const entry of uploadedEntries) {
+    if (entry && Number.isInteger(entry.imgIndex) && entry.imgIndex >= 0) {
+      merged[entry.imgIndex] = entry.url;
+    } else if (entry?.url) {
+      legacyEntries.push(entry.url);
+    }
+  }
+
+  return [...merged, ...legacyEntries]
+    .map((item) => normalizeUrl(item))
+    .filter(Boolean);
 }
 
 const RESTRICTED_MODERATION_FIELDS = [
@@ -890,6 +912,7 @@ export const createProduct = async (req, res) => {
             // expected format: variantImage_{variantIndex}_{imageIndex} or variantImage_{variantIndex}
             const parts = file.fieldname.split("_");
             const vIndex = parts[1];
+            const imgIndex = parts.length >= 3 && /^\d+$/.test(parts[2]) ? Number(parts[2]) : null;
             
             const url = await uploadToCloudinary(file.buffer, "products/variants", {
               mimeType: file.mimetype,
@@ -900,7 +923,7 @@ export const createProduct = async (req, res) => {
             if (!variantImagesMap[vIndex]) {
               variantImagesMap[vIndex] = [];
             }
-            variantImagesMap[vIndex].push(url);
+            variantImagesMap[vIndex].push({ imgIndex, url });
           } else if (file.fieldname === "mainImage" || file.fieldname === "image") {
             uploadedMainImage = await uploadToCloudinary(file.buffer, "products", {
               mimeType: file.mimetype,
@@ -949,13 +972,12 @@ export const createProduct = async (req, res) => {
 
     if (Array.isArray(productData.variants)) {
       productData.variants = productData.variants.map((v, idx) => {
-        if (variantImagesMap[idx] && variantImagesMap[idx].length > 0) {
-          v.images = variantImagesMap[idx];
-        } else if (typeof v.image === "string" && v.image && (!v.images || v.images.length === 0)) {
-          v.images = [v.image];
-        } else if (!Array.isArray(v.images)) {
-          v.images = [];
-        }
+        const baseImages = Array.isArray(v.images)
+          ? v.images
+          : typeof v.image === "string" && v.image
+            ? [v.image]
+            : [];
+        v.images = mergeVariantImages(baseImages, variantImagesMap[idx] || []);
 
         // Auto-populate product-level mainImage and galleryImages from the first variant if not explicitly uploaded
         if (idx === 0 && v.images.length > 0 && !productData.mainImage) {
@@ -1120,6 +1142,15 @@ export const updateProduct = async (req, res) => {
     const variantImagesMap = {};
     let uploadedMainImage = null;
     const uploadedGalleryImages = [];
+    const hasBodyMainImage =
+      Object.prototype.hasOwnProperty.call(req.body || {}, "mainImage") ||
+      Object.prototype.hasOwnProperty.call(req.body || {}, "mainImageUrl");
+    const hasBodyGalleryImages =
+      Object.prototype.hasOwnProperty.call(req.body || {}, "galleryImages") ||
+      Object.prototype.hasOwnProperty.call(req.body || {}, "images");
+    const oldFirstVariantImages = Array.isArray(product.variants?.[0]?.images)
+      ? product.variants[0].images.map((u) => normalizeUrl(u)).filter(Boolean)
+      : [];
 
     if (files.length > 0) {
       for (const file of files) {
@@ -1128,6 +1159,7 @@ export const updateProduct = async (req, res) => {
             // expected format: variantImage_{variantIndex}_{imageIndex} or variantImage_{variantIndex}
             const parts = file.fieldname.split("_");
             const vIndex = parts[1];
+            const imgIndex = parts.length >= 3 && /^\d+$/.test(parts[2]) ? Number(parts[2]) : null;
             
             const url = await uploadToCloudinary(file.buffer, "products/variants", {
               mimeType: file.mimetype,
@@ -1138,7 +1170,7 @@ export const updateProduct = async (req, res) => {
             if (!variantImagesMap[vIndex]) {
               variantImagesMap[vIndex] = [];
             }
-            variantImagesMap[vIndex].push(url);
+            variantImagesMap[vIndex].push({ imgIndex, url });
           } else if (file.fieldname === "mainImage" || file.fieldname === "image") {
             uploadedMainImage = await uploadToCloudinary(file.buffer, "products", {
               mimeType: file.mimetype,
@@ -1185,23 +1217,37 @@ export const updateProduct = async (req, res) => {
       }
     }
 
+    const hadExplicitMainImage = Boolean(uploadedMainImage) || hasBodyMainImage;
+    const hadExplicitGalleryImages = uploadedGalleryImages.length > 0 || hasBodyGalleryImages;
+
     if (Array.isArray(productData.variants)) {
       productData.variants = productData.variants.map((v, idx) => {
-        // If new images were uploaded for this variant, update them
-        if (variantImagesMap[idx] && variantImagesMap[idx].length > 0) {
-          v.images = variantImagesMap[idx];
-        } else if (typeof v.image === "string" && v.image && (!v.images || v.images.length === 0)) {
-          v.images = [v.image];
-        } else if (!Array.isArray(v.images)) {
-          // preserve existing variant images if available
-          v.images = product.variants?.[idx]?.images || [];
-        }
+        const baseImages = Array.isArray(v.images)
+          ? v.images
+          : typeof v.image === "string" && v.image
+            ? [v.image]
+            : product.variants?.[idx]?.images || [];
+
+        v.images = mergeVariantImages(baseImages, variantImagesMap[idx] || []);
         
-        // Auto-populate product-level mainImage and galleryImages from first variant if not already present
-        if (idx === 0 && Array.isArray(v.images) && v.images.length > 0 && !productData.mainImage) {
-          productData.mainImage = v.images[0];
-          if (v.images.length > 1 && (!productData.galleryImages || productData.galleryImages.length === 0)) {
-            productData.galleryImages = v.images.slice(1);
+        // Keep product-level mainImage/galleryImages in sync with the first variant when images aren't sent separately
+        if (idx === 0 && !hadExplicitMainImage) {
+          const oldMainUrl = normalizeUrl(product.mainImage);
+          const mainCameFromFirstVariant =
+            !oldMainUrl || oldFirstVariantImages.includes(oldMainUrl);
+
+          if (role === "warehouse" || mainCameFromFirstVariant) {
+            if (v.images.length > 0) {
+              productData.mainImage = v.images[0];
+              if (!hadExplicitGalleryImages) {
+                productData.galleryImages = v.images.slice(1);
+              }
+            } else {
+              productData.mainImage = "";
+              if (!hadExplicitGalleryImages) {
+                productData.galleryImages = [];
+              }
+            }
           }
         }
         

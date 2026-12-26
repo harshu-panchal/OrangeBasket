@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useInViewAnimation } from "@/core/hooks/useInViewAnimation";
 import { Sparkles, Heart, Snowflake, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -193,6 +193,8 @@ const Home = () => {
   const { currentLocation } = useLocation();
   const { settings } = useSettings();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const headerParam = searchParams.get("header");
   const quickCatsRef = useRef(null);
   const cachedHomePageData = getCachedHomePageData(currentLocation);
 
@@ -235,6 +237,7 @@ const Home = () => {
   const [offerSections, setOfferSections] = useState(() => cachedHomePageData?.offerSections || []);
   const [bestsellerConfig, setBestsellerConfig] = useState(() => cachedHomePageData?.bestsellerConfig || null);
   const [noServiceData, setNoServiceData] = useState(null);
+  const [headerHeight, setHeaderHeight] = useState(null);
 
   const [displayCategories, setDisplayCategories] = useState(categories);
   const [displayProducts, setDisplayProducts] = useState(products);
@@ -590,6 +593,33 @@ const Home = () => {
     }
   }, [activeCategory, effectiveQuickCategories]);
 
+  useEffect(() => {
+    if (!headerParam || categories.length <= 1) return;
+    const target = headerParam.trim().toLowerCase();
+    const match = categories.find(
+      (cat) =>
+        String(cat._id || "").toLowerCase() === target ||
+        String(cat.id || "").toLowerCase() === target ||
+        String(cat.slug || "").toLowerCase() === target
+    );
+    if (match && match._id !== activeCategory?._id) {
+      setActiveCategory(match);
+    }
+  }, [headerParam, categories]);
+
+  const handleCategorySelect = (cat) => {
+    setActiveCategory(cat);
+    if (searchParams.has("header")) {
+      setSearchParams(
+        (prev) => {
+          prev.delete("header");
+          return prev;
+        },
+        { replace: true }
+      );
+    }
+  };
+
   const sectionsForRenderer = displayHeaderSections.length ? displayHeaderSections : displayExperienceSections;
   const isMobile = useMemo(() => isMobileOrWebView(), []);
   const opacity = useTransform(scrollY, (heroVisible && !isMobile) ? [0, 300] : [0, 0], [1, 0.6]);
@@ -612,8 +642,17 @@ const Home = () => {
   const isClosed = settings?.storeStatus?.isClosed === true;
 
   return (
-    <div className={cn("min-h-screen bg-white", isClosed ? "pt-[290px] md:pt-[220px]" : "pt-[250px] md:pt-[180px]")}>
-      <MainLocationHeader categories={displayCategories} activeCategory={activeCategory} onCategorySelect={setActiveCategory} heroConfig={heroConfig} />
+    <div
+      className={cn("min-h-screen bg-white", !headerHeight && (isClosed ? "pt-[280px] md:pt-[225px]" : "pt-[230px] md:pt-[152px]"))}
+      style={headerHeight ? { paddingTop: `${headerHeight}px` } : undefined}
+    >
+      <MainLocationHeader
+        categories={displayCategories}
+        activeCategory={activeCategory}
+        onCategorySelect={handleCategorySelect}
+        heroConfig={heroConfig}
+        onHeightChange={setHeaderHeight}
+      />
 
       <>
         {(() => {
@@ -646,18 +685,18 @@ const Home = () => {
           return (
             <motion.div ref={heroRef} className="block md:hidden will-change-transform pt-2" style={isMobile ? { opacity: 1 } : { opacity, y, scale, pointerEvents }}>
               <div className="mx-4 mt-4 mb-1 relative overflow-hidden rounded-[24px] shadow-md z-20">
-                <ExperienceBannerCarousel section={{ title: "" }} items={combinedItems} fullWidth edgeToEdge />
+                <ExperienceBannerCarousel section={{ title: "" }} items={combinedItems} />
               </div>
             </motion.div>
           );
         })()}
 
-        <div className="mt-4 md:mt-6">
+        <div className="mt-3 md:mt-5">
           <FestivalDealsSection />
         </div>
 
         <div className="w-full z-[60] bg-transparent pt-1 pb-2 mb-2">
-          <div className="relative mt-2 md:mt-8 z-30">
+          <div className="relative mt-2 md:mt-4 z-30">
             <QuickCategorySlider
               categories={effectiveQuickCategories}
               onCategoryClick={(id) => setExpandedCategoryId(expandedCategoryId === id ? null : id)}
@@ -665,10 +704,10 @@ const Home = () => {
           </div>
         </div>
         {expandedCategoryId && (
-          <div className="px-4 mb-5 pb-10 relative z-50 animate-in slide-in-from-top-2 fade-in duration-300">
-            <div className="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px] mb-5 pb-4 relative z-50 animate-in slide-in-from-top-2 fade-in duration-300">
+            <div className="bg-slate-50/80 rounded-2xl p-3 sm:p-4 md:p-5 border border-slate-100 shadow-sm">
               <div className="flex items-center justify-between mb-3 px-1">
-                <h4 className="text-sm font-bold text-slate-800">
+                <h4 className="text-sm sm:text-base font-bold text-slate-800">
                   {effectiveQuickCategories.find(c => c.id === expandedCategoryId)?.name} {getTranslatedText("Subcategories")}
                 </h4>
                 <button
@@ -676,12 +715,12 @@ const Home = () => {
                     window.scrollTo(0, 0);
                     navigate(`/category/${expandedCategoryId}`);
                   }}
-                  className="text-xs font-bold text-primary hover:underline"
+                  className="text-xs sm:text-sm font-bold text-primary hover:underline whitespace-nowrap"
                 >
                   {getTranslatedText("View All")}
                 </button>
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3.5">
                 {Object.values(displaySubcategoryMap)
                   .filter(sub => sub.parentId === expandedCategoryId)
                   .map(sub => (
@@ -693,20 +732,21 @@ const Home = () => {
                       }}
                       className="flex flex-col items-center gap-1.5 cursor-pointer group"
                     >
-                      <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center p-1.5 shadow-sm border border-slate-100 group-hover:border-primary/50 group-hover:shadow-md transition-all">
+                      <div className="w-full max-w-[84px] aspect-square rounded-2xl bg-white flex items-center justify-center p-2 shadow-sm border border-slate-100 group-hover:border-primary/50 group-hover:shadow-md transition-all">
                         <img
                           src={sub.image || "https://cdn-icons-png.flaticon.com/128/2321/2321801.png"}
                           alt={sub.name}
-                          className="w-full h-full object-contain group-hover:scale-110 transition-transform"
+                          loading="lazy"
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                         />
                       </div>
-                      <span className="text-[10px] text-center font-semibold text-slate-600 leading-tight line-clamp-2 group-hover:text-primary">
+                      <span className="text-[11px] sm:text-xs text-center font-semibold text-slate-600 leading-tight line-clamp-2 group-hover:text-primary">
                         {sub.name}
                       </span>
                     </div>
                   ))}
                 {Object.values(displaySubcategoryMap).filter(sub => sub.parentId === expandedCategoryId).length === 0 && (
-                  <div className="col-span-4 text-center py-4 text-xs text-slate-400 font-medium">
+                  <div className="col-span-full text-center py-4 text-xs sm:text-sm text-slate-400 font-medium">
                     {getTranslatedText("No subcategories found.")}
                   </div>
                 )}
@@ -726,13 +766,13 @@ const Home = () => {
                 return (
                   <div className="mt-5 pt-4 border-t border-slate-200/60">
                     <div className="flex items-center justify-between mb-3 px-1">
-                      <h4 className="text-[13px] font-bold text-slate-700">
+                      <h4 className="text-[13px] sm:text-sm font-bold text-slate-700">
                         {getTranslatedText("Latest in")} {effectiveQuickCategories.find(c => c.id === expandedCategoryId)?.name || "Category"}
                       </h4>
                     </div>
                     <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 snap-x">
                       {categoryProducts.slice(0, 10).map((product, index) => (
-                        <div key={product.id || product._id} className="min-w-[140px] max-w-[140px] snap-start">
+                        <div key={product.id || product._id} className="w-[152px] sm:w-[170px] md:w-[190px] shrink-0 snap-start">
                           <ProductCard product={product} compact={true} priority={index < 4} />
                         </div>
                       ))}
@@ -749,7 +789,7 @@ const Home = () => {
         <CategoryShowcase categoryMap={displayCategoryMap} subcategoryMap={displaySubcategoryMap} />
         
         {sectionsForRenderer.filter(s => s.displayType === "multiple_banners").length > 0 && (
-          <div className="container mx-auto px-4 md:px-8 lg:px-[50px] py-2 md:py-4">
+          <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px] py-2 md:py-4">
             <SectionRenderer sections={sectionsForRenderer.filter(s => s.displayType === "multiple_banners")} productsById={productsById} categoriesById={displayCategoryMap} subcategoriesById={displaySubcategoryMap} />
           </div>
         )}
@@ -758,7 +798,7 @@ const Home = () => {
         <BestsellersSection config={bestsellerConfig} categoryMap={displayCategoryMap} subcategoryMap={displaySubcategoryMap} />
 
         {sectionsForRenderer.filter(s => s.displayType !== "multiple_banners").length > 0 && (
-          <div className="container mx-auto px-4 md:px-8 lg:px-[50px] py-4 md:py-8">
+          <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px] py-4 md:py-8">
             <SectionRenderer sections={sectionsForRenderer.filter(s => s.displayType !== "multiple_banners")} productsById={productsById} categoriesById={displayCategoryMap} subcategoriesById={displaySubcategoryMap} />
           </div>
         )}

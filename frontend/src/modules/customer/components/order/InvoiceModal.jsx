@@ -42,7 +42,7 @@ const InvoiceModal = ({ isOpen, onClose, order }) => {
                             exit={{ opacity: 0, scale: 0.95, y: 10 }}
                             transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="print-modal bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative"
+                            className="print-modal bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl relative"
                         >
                             {/* Header */}
                             <div className="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between print:hidden">
@@ -56,23 +56,23 @@ const InvoiceModal = ({ isOpen, onClose, order }) => {
                             </div>
 
                             {/* Printable Area */}
-                            <div className="p-8 space-y-6" id="printable-invoice">
-                                <div className="flex justify-between items-start gap-4">
+                            <div className="p-5 sm:p-8 space-y-5 sm:space-y-6 overflow-y-auto flex-1 min-h-0" id="printable-invoice">
+                                <div className="flex justify-between items-start gap-3 sm:gap-4">
                                     <div className="flex-1 min-w-0">
-                                        <h1 className="text-2xl font-black tracking-tight" style={{ color: primaryColor }}>{appName}</h1>
-                                        <p className="text-xs text-slate-500 mt-1 truncate">{settings?.companyName || 'Quick Commerce'}<br />{settings?.address || '—'}</p>
-                                        <div className="mt-4">
-                                            <p className="text-sm font-bold text-slate-800">Order ID: <span className="font-medium text-slate-600 break-all">#{order.orderId || order.id}</span></p>
-                                            <p className="text-sm font-bold text-slate-800">Date: <span className="font-medium text-slate-600">{new Date(order.createdAt || Date.now()).toLocaleDateString()}</span></p>
+                                        <h1 className="text-xl sm:text-2xl font-black tracking-tight" style={{ color: primaryColor }}>{appName}</h1>
+                                        <p className="text-xs text-slate-500 mt-1 break-words">{settings?.companyName || 'Quick Commerce'}<br />{settings?.address || '—'}</p>
+                                        <div className="mt-3 sm:mt-4">
+                                            <p className="text-xs sm:text-sm font-bold text-slate-800">Order ID: <span className="font-medium text-slate-600 break-all">#{order.orderId || order.id}</span></p>
+                                            <p className="text-xs sm:text-sm font-bold text-slate-800">Date: <span className="font-medium text-slate-600">{new Date(order.createdAt || Date.now()).toLocaleDateString()}</span></p>
                                         </div>
                                     </div>
                                     <div className="text-right shrink-0">
-                                        <p className="text-sm font-bold text-slate-800">Bill To:</p>
+                                        <p className="text-xs sm:text-sm font-bold text-slate-800">Bill To:</p>
                                         <p className="text-xs text-slate-500 mt-1">{order.address.name}<br />{order.address.phone}</p>
                                     </div>
                                 </div>
 
-                                <div className="border rounded-xl overflow-hidden border-slate-100">
+                                <div className="border rounded-xl overflow-x-auto border-slate-100">
                                     <table className="w-full text-sm text-left">
                                         <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-100">
                                             <tr>

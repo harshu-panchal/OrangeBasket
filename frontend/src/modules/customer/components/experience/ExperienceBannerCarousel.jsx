@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { motion, useMotionValue } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   applyCloudinaryTransform,
   buildCloudinarySrcSet,
@@ -20,7 +20,7 @@ const ExperienceBannerCarousel = (props) => {
   return <ExperienceBannerCarouselContent {...props} />;
 };
 
-const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, slideGap = 0, edgeToEdge = false }) => {
+const ExperienceBannerCarouselContent = ({ section, items }) => {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [visibleCount, setVisibleCount] = React.useState(() =>
@@ -28,7 +28,6 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
   );
   const visibleItems = items.slice(0, visibleCount);
   const totalItems = visibleItems.length;
-  const x = useMotionValue(0);
   const containerRef = React.useRef(null);
   const hasMore = visibleCount < items.length;
 
@@ -46,8 +45,6 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
     if (totalItems <= 1) return;
 
     const currentSlide = visibleItems[activeIndex];
-    // If current slide is video, do not auto-advance with setInterval. 
-    // The video's onEnded event will handle it.
     if (currentSlide?.isVideo) return;
 
     const intervalId = setInterval(() => {
@@ -67,23 +64,21 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
   const handleDragEnd = (_, info) => {
     const threshold = 50;
     if (info.offset.x < -threshold) {
-      // Swipe left -> Next
-      setActiveIndex((prev) => Math.min(prev + 1, totalItems - 1));
+      setActiveIndex((prev) => (prev + 1) % totalItems);
     } else if (info.offset.x > threshold) {
-      // Swipe right -> Prev
-      setActiveIndex((prev) => Math.max(prev - 1, 0));
+      setActiveIndex((prev) => (prev - 1 + totalItems) % totalItems);
     }
   };
 
   const getBannerOptimizedSrc = React.useCallback((url) => {
     if (!url) return url;
     if (!isCloudinaryUrl(url)) return url;
-    return applyCloudinaryTransform(url, "f_auto,q_auto,c_scale,w_824");
+    return applyCloudinaryTransform(url, "f_auto,q_auto,c_scale,w_1248");
   }, []);
 
   const handleBannerClick = (banner) => {
     if (!banner.linkType || banner.linkType === 'none') return;
-    
+
     if (banner.linkType === 'url' && banner.linkValue) {
       window.open(banner.linkValue, '_blank');
     } else if (banner.linkType === 'category' && banner.linkValue) {
@@ -94,12 +89,12 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
         try {
           const urlObj = new URL(route);
           route = urlObj.pathname + urlObj.search;
-        } catch(e) {}
+        } catch (e) {}
       }
       if (route.startsWith('/') || route.startsWith('?')) {
         navigate(route);
       } else {
-        navigate(`/category/sub/${route}`);
+        navigate(`/subcategory/${route}`);
       }
     } else if (banner.linkType === 'product' && banner.linkValue) {
       let route = banner.linkValue.trim();
@@ -107,7 +102,7 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
         try {
           const urlObj = new URL(route);
           route = urlObj.pathname + urlObj.search;
-        } catch(e) {}
+        } catch (e) {}
       }
       if (route.startsWith('/') || route.startsWith('?')) {
         navigate(route);
@@ -120,10 +115,10 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
   };
 
   return (
-    <div className={cn("overflow-hidden touch-pan-y", fullWidth && "w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]")}>
+    <div className="relative w-full overflow-hidden touch-pan-y group">
       <motion.div
         ref={containerRef}
-        drag="x"
+        drag={totalItems > 1 ? "x" : false}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.2}
         onDragEnd={handleDragEnd}
@@ -137,8 +132,7 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
             key={idx}
             onClick={() => handleBannerClick(banner)}
             className={cn(
-              "relative shrink-0 overflow-hidden bg-slate-100 flex items-center justify-center box-border cursor-pointer",
-              fullWidth ? "aspect-[2/1] sm:aspect-[21/9] rounded-none px-0" : "px-4 md:px-8 py-4 sm:py-6"
+              "relative shrink-0 overflow-hidden bg-slate-100 flex items-center justify-center aspect-[2/1] sm:aspect-[21/9] lg:aspect-[12/4] max-h-[420px] cursor-pointer"
             )}
             style={{ width: `${100 / totalItems}%` }}
           >
@@ -154,61 +148,37 @@ const ExperienceBannerCarouselContent = ({ section, items, fullWidth = false, sl
                 preload="metadata"
                 muted
                 playsInline
-                className={cn(
-                  "w-full h-full object-cover object-center pointer-events-none",
-                  !fullWidth && "rounded-[24px] max-w-[960px] aspect-[2/1] sm:aspect-[21/9] shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
-                )}
+                className="w-full h-full object-cover object-center pointer-events-none"
                 onEnded={() => {
                   setActiveIndex((prev) => (prev + 1) % totalItems);
                 }}
               />
-            ) : fullWidth ? (
+            ) : (
               <img
                 src={getBannerOptimizedSrc(banner.imageUrl)}
                 srcSet={
                   isCloudinaryUrl(banner.imageUrl)
                     ? buildCloudinarySrcSet(
                         banner.imageUrl,
-                        [{ w: 412 }, { w: 824 }, { w: 1248 }],
+                        [{ w: 480 }, { w: 824 }, { w: 1248 }],
                         "f_auto,q_auto,c_scale"
                       )
                     : undefined
                 }
-                sizes="100vw"
+                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 92vw, 1200px"
                 alt={banner.title || section?.title || "Banner"}
                 className="w-full h-full object-cover object-center pointer-events-none"
                 loading={idx === 0 ? "eager" : "lazy"}
                 fetchPriority={idx === 0 ? "high" : "low"}
                 decoding="async"
               />
-            ) : (
-              <div className="w-full max-w-[960px] aspect-[2/1] sm:aspect-[21/9] overflow-hidden rounded-[24px] bg-white shadow-[0_12px_30px_rgba(15,23,42,0.08)]">
-                <img
-                  src={getBannerOptimizedSrc(banner.imageUrl)}
-                  srcSet={
-                    isCloudinaryUrl(banner.imageUrl)
-                      ? buildCloudinarySrcSet(
-                          banner.imageUrl,
-                          [{ w: 560 }, { w: 960 }, { w: 1200 }],
-                          "f_auto,q_auto,c_scale"
-                        )
-                      : undefined
-                  }
-                  sizes="(max-width: 768px) 100vw, 560px"
-                  alt={banner.title || section?.title || "Banner"}
-                  className="w-full h-full object-cover object-center pointer-events-none"
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  fetchPriority={idx === 0 ? "high" : "low"}
-                  decoding="async"
-                />
-              </div>
             )}
-            
+
             {/* Title & Subtitle Overlay */}
             {(banner.title || banner.subtitle) && (
-              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent p-6 sm:p-8 md:p-10 pointer-events-none">
-                {banner.title && <h3 className="text-white font-black text-xl sm:text-2xl md:text-3xl drop-shadow-md">{banner.title}</h3>}
-                {banner.subtitle && <p className="text-white/90 font-medium text-sm sm:text-base md:text-lg mt-1.5 drop-shadow-md">{banner.subtitle}</p>}
+              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent p-4 sm:p-6 md:p-8 pointer-events-none">
+                {banner.title && <h3 className="text-white font-black text-base sm:text-xl md:text-3xl drop-shadow-md leading-tight">{banner.title}</h3>}
+                {banner.subtitle && <p className="text-white/90 font-medium text-xs sm:text-sm md:text-base mt-1 drop-shadow-md line-clamp-2">{banner.subtitle}</p>}
               </div>
             )}
           </div>

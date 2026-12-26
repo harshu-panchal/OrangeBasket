@@ -113,7 +113,7 @@ const VariantSelectionSheet = () => {
                         animate={{ y: 0 }}
                         exit={{ y: "100%" }}
                         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed inset-x-0 bottom-0 z-[590] bg-white rounded-t-[32px] shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
+                        className="fixed inset-x-0 bottom-0 md:max-w-lg md:mx-auto z-[590] bg-white rounded-t-[32px] shadow-2xl flex flex-col overflow-hidden max-h-[88vh]"
                     >
                         {/* Drag Handle */}
                         <div
