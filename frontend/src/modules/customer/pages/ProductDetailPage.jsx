@@ -27,6 +27,7 @@ const ProductDetailPage = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
     const [activeImage, setActiveImage] = useState('');
+    const [selectedVariant, setSelectedVariant] = useState(null);
     const [reviews, setReviews] = useState([]);
     const [reviewLoading, setReviewLoading] = useState(false);
     const [isSubmittingReview, setIsSubmittingReview] = useState(false);
@@ -65,6 +66,20 @@ const ProductDetailPage = () => {
                     images: [p.mainImage, ...(p.galleryImages || [])].filter(Boolean)
                 };
                 setProduct(formatted);
+                const firstVariant =
+                    Array.isArray(formatted.variants) && formatted.variants.length > 0
+                        ? formatted.variants[0]
+                        : null;
+                setSelectedVariant((prev) => {
+                    if (!firstVariant) return null;
+                    if (!prev) return firstVariant;
+                    const prevKey = String(prev.sku || prev.name || "").trim();
+                    return (
+                        formatted.variants.find(
+                            (v) => String(v.sku || v.name || "").trim() === prevKey
+                        ) || firstVariant
+                    );
+                });
                 setActiveImage(formatted.images[0] || 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=600&auto=format&fit=crop');
                 fetchReviews();
             }
@@ -198,24 +213,35 @@ const ProductDetailPage = () => {
         );
     }
 
-    const cartItem = cart.find(item => item.id === product.id);
+    const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
+    const variantKey = String(selectedVariant?.sku || selectedVariant?.name || "").trim();
+    const cartItem = cart.find(
+        (item) =>
+            `${item.id || item._id}::${String(item.variantSku || "").trim()}` ===
+            `${product.id}::${variantKey}`
+    );
     const quantity = cartItem ? cartItem.quantity : 0;
     const isWishlisted = isInWishlist(product.id);
+    const displayPrice = Number(selectedVariant?.salePrice || selectedVariant?.price || product.salePrice || product.price || 0);
+    const displayMrp = Number(selectedVariant?.price || product.price || 0);
+    const hasDiscount = displayPrice > 0 && displayMrp > displayPrice;
+    const displayStock = selectedVariant?.stock ?? product.stock;
+    const displayWeight = selectedVariant?.weight || selectedVariant?.name || product.weight || '1 unit';
 
     return (
-        <div className="relative z-10 py-8 w-full max-w-[1920px] mx-auto px-4 md:px-[50px] animate-in fade-in duration-700 mt-24">
-            <Link to={-1} className="inline-flex items-center gap-2 text-slate-500 hover:text-primary font-bold mb-6 transition-colors group">
+        <div className="relative z-10 pt-4 pb-16 md:py-8 w-full max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px] animate-in fade-in duration-700">
+            <Link to={-1} className="inline-flex items-center gap-2 text-slate-500 hover:text-primary font-bold mb-5 transition-colors group">
                 <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" /> Back
             </Link>
 
-            <div className="flex flex-col lg:flex-row gap-10 xl:gap-16">
-                <div className="lg:w-[45%] xl:w-[40%] space-y-4">
-                    <div className="relative aspect-square rounded-[2rem] overflow-hidden bg-white border border-slate-100 shadow-sm transition-all hover:shadow-xl group">
+            <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 xl:gap-14">
+                <div className="lg:w-[45%] xl:w-[42%] space-y-4">
+                    <div className="relative aspect-square max-h-[520px] w-full mx-auto rounded-3xl overflow-hidden bg-slate-50/50 border border-slate-100 shadow-sm transition-all hover:shadow-lg group">
                         <img
                             src={applyCloudinaryTransform(activeImage, "f_auto,q_auto,w_800")}
                             alt={product.name}
                             loading="lazy"
-                            className="w-full h-full object-contain p-2 md:p-4 transition-transform duration-700 group-hover:scale-105"
+                            className="w-full h-full object-contain p-4 md:p-6 transition-transform duration-700 group-hover:scale-105 mix-blend-multiply"
                         />
                         <button
                             onClick={handleToggleWishlist}
@@ -292,13 +318,13 @@ const ProductDetailPage = () => {
                         </h1>
 
                         <div className="flex items-baseline gap-4 mb-5">
-                            <span className="text-4xl font-black text-primary">₹{product.salePrice || product.price}</span>
-                            {(product.salePrice && product.salePrice < product.price) && (
-                                <span className="text-lg text-slate-400 line-through font-bold">₹{product.price}</span>
+                            <span className="text-4xl font-black text-primary">₹{displayPrice}</span>
+                            {hasDiscount && (
+                                <span className="text-lg text-slate-400 line-through font-bold">₹{displayMrp}</span>
                             )}
-                            {product.salePrice && product.salePrice < product.price && (
+                            {hasDiscount && (
                                 <span className="text-xs bg-red-50 text-red-500 px-2 py-1 rounded-lg font-black uppercase">
-                                    {Math.round(((product.price - product.salePrice) / product.price) * 100)}% OFF
+                                    {Math.round(((displayMrp - displayPrice) / displayMrp) * 100)}% OFF
                                 </span>
                             )}
                         </div>
@@ -306,6 +332,41 @@ const ProductDetailPage = () => {
                         <p className="text-slate-600 text-lg leading-relaxed mb-6 font-medium max-w-2xl">
                             {product.description || "Fresh and premium quality product sourced directly from local vendors."}
                         </p>
+
+                        {hasVariants && (
+                            <div className="mb-6">
+                                <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2.5">
+                                    Select Option
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    {product.variants.map((variant, idx) => {
+                                        const vKey = String(variant?.sku || variant?.name || idx).trim();
+                                        const isSelected = vKey === (variantKey || String(idx));
+                                        const vPrice = Number(variant?.salePrice || variant?.price || 0);
+                                        return (
+                                            <button
+                                                key={vKey}
+                                                type="button"
+                                                onClick={() => {
+                                                    setSelectedVariant(variant);
+                                                    const variantImg = variant?.images?.[0] || variant?.image;
+                                                    if (variantImg) setActiveImage(variantImg);
+                                                }}
+                                                className={cn(
+                                                    "px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition-all cursor-pointer",
+                                                    isSelected
+                                                        ? "border-primary bg-primary/5 text-primary shadow-sm"
+                                                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                                                )}
+                                            >
+                                                {variant?.name || variant?.weight || variant?.sku || `Option ${idx + 1}`}
+                                                {vPrice > 0 ? ` · ₹${vPrice}` : ""}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-center gap-6 p-6 bg-slate-50 rounded-[2.5rem] border border-slate-100">
@@ -313,7 +374,7 @@ const ProductDetailPage = () => {
                             <div className="flex items-center bg-primary text-primary-foreground rounded-2xl h-16 w-full sm:w-auto px-2 shadow-xl shadow-brand-100">
                                 <motion.button
                                     whileTap={{ scale: 0.9 }}
-                                    onClick={() => updateQuantity(product.id, -1, "")}
+                                    onClick={() => updateQuantity(product.id, -1, variantKey)}
                                     className="w-12 h-12 flex items-center justify-center hover:bg-white/20 rounded-xl transition-all"
                                 >
                                     <Minus size={24} strokeWidth={3} />
@@ -334,7 +395,7 @@ const ProductDetailPage = () => {
                                 </div>
                                 <motion.button
                                     whileTap={{ scale: 0.9 }}
-                                    onClick={() => updateQuantity(product.id, 1, "")}
+                                    onClick={() => updateQuantity(product.id, 1, variantKey)}
                                     className="w-12 h-12 flex items-center justify-center hover:bg-white/20 rounded-xl transition-all"
                                 >
                                     <Plus size={24} strokeWidth={3} />
@@ -343,7 +404,7 @@ const ProductDetailPage = () => {
                         ) : (
                             <Button
                                 onClick={() => {
-                                    addToCart(product);
+                                    addToCart(product, 1, variantKey);
                                     showToast(`${product.name} added to cart`, 'success');
                                 }}
                                 className="h-16 w-full sm:w-64 bg-primary hover:bg-[var(--brand-400)] text-white text-lg font-black rounded-2xl shadow-xl transition-all hover:-translate-y-1"
@@ -362,18 +423,18 @@ const ProductDetailPage = () => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4">
-                        <div className="bg-white p-4 rounded-2xl border border-slate-100 text-center shadow-sm">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Weight</p>
-                            <p className="text-sm font-black text-slate-800">{product.weight || '1 unit'}</p>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                        <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 text-center shadow-sm min-w-0">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Weight</p>
+                            <p className="text-xs sm:text-sm font-black text-slate-800 break-words">{displayWeight}</p>
                         </div>
-                        <div className="bg-white p-4 rounded-2xl border border-slate-100 text-center shadow-sm">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Stock</p>
-                            <p className="text-sm font-black text-slate-800">{product.stock > 0 ? 'In Stock' : 'Out of Stock'}</p>
+                        <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 text-center shadow-sm min-w-0">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Stock</p>
+                            <p className="text-xs sm:text-sm font-black text-slate-800 break-words">{displayStock > 0 ? 'In Stock' : 'Out of Stock'}</p>
                         </div>
-                        <div className="bg-white p-4 rounded-2xl border border-slate-100 text-center shadow-sm">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Brand</p>
-                            <p className="text-sm font-black text-slate-800">{product.brand || 'Premium'}</p>
+                        <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 text-center shadow-sm min-w-0">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Brand</p>
+                            <p className="text-xs sm:text-sm font-black text-slate-800 break-words">{product.brand || 'Premium'}</p>
                         </div>
                     </div>
                 </div>
@@ -481,7 +542,7 @@ const ProductDetailPage = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="p-20 text-center rounded-[3rem] bg-slate-50 border-2 border-dashed border-slate-200">
+                            <div className="py-12 px-6 md:p-16 text-center rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200">
                                 <p className="text-slate-400 font-black uppercase text-sm">No reviews yet. Be the first!</p>
                             </div>
                         )}

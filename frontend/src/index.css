@@ -57,6 +57,12 @@
   --safe-area-right: env(safe-area-inset-right, 0px);
 }
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   margin: 0;
   font-family: 'Poppins', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -68,6 +74,13 @@ body {
   overscroll-behavior-y: none; /* Prevent pull-to-refresh feel if not needed, or use bounce sparingly */
   -webkit-tap-highlight-color: transparent; /* Remove the gray tap highlight for a cleaner feel */
   touch-action: manipulation; /* Faster taps */
+}
+
+/* Global safety: prevent media from bursting out of responsive containers */
+img,
+video,
+svg {
+  max-width: 100%;
 }
 
 /* Custom scrollbar */

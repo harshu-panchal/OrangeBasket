@@ -110,6 +110,7 @@ const CategoryProductsPage = () => {
         hasNextPage: hasMore,
         isFetchingNextPage: isFetchingMore,
         isLoading,
+        error,
     } = useInfiniteQuery({
         queryKey: ['categoryProducts', catId, queryKey, selectedSubCategory, currentLocation?.latitude, currentLocation?.longitude],
         queryFn: async ({ pageParam = 1 }) => {
@@ -166,11 +167,12 @@ const CategoryProductsPage = () => {
             return undefined;
         },
         enabled: !!queryKey && hasValidLocation,
+        retry: (failureCount, err) => err?.message !== "NO_SERVICE" && failureCount < 2,
         staleTime: 5 * 60 * 1000, // cache for 5 minutes
         initialPageParam: 1,
     });
 
-    const serviceUnavailable = !hasValidLocation || infiniteData?.pages[0]?.error === "NO_SERVICE";
+    const serviceUnavailable = !hasValidLocation || error?.message === "NO_SERVICE";
     const products = infiniteData ? infiniteData.pages.flatMap(page => page.items) : [];
     const observer = React.useRef(null); // Kept for reference but not needed if using Virtuoso
     
@@ -191,72 +193,77 @@ const CategoryProductsPage = () => {
     }, [safeProducts]);
 
     return (
-        <div className="bg-white min-h-screen w-full max-w-md mx-auto relative font-sans pb-24">
+        <div className="bg-white min-h-screen w-full relative font-sans pb-24">
             {/* Header */}
-            <header className="sticky top-0 z-50 bg-white border-b border-gray-100 h-14 flex items-center justify-center px-4">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="absolute left-4 p-1 hover:bg-gray-50 rounded-full transition-colors flex items-center justify-center"
-                >
-                    <ChevronLeft size={24} className="text-gray-900" />
-                </button>
-                <h1 className="text-base font-bold text-gray-800 tracking-tight truncate px-8">
-                    {category?.name || catId}
-                </h1>
+            <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100">
+                <div className="max-w-7xl mx-auto h-14 flex items-center justify-center px-4 md:px-8 relative">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="absolute left-3 md:left-7 p-1.5 hover:bg-gray-100 rounded-full transition-colors flex items-center justify-center"
+                    >
+                        <ChevronLeft size={24} className="text-gray-900" />
+                    </button>
+                    <h1 className="text-base sm:text-lg font-bold text-gray-800 tracking-tight truncate px-10">
+                        {category?.name || catId}
+                    </h1>
+                </div>
             </header>
 
             {/* Horizontal Tabs */}
             {subCategories && subCategories.length > 0 && (
-                <div className="sticky top-14 z-40 bg-white border-b border-gray-100 shadow-sm px-4 py-2.5 flex overflow-x-auto hide-scrollbar gap-3 w-full">
-                    {subCategories.map((cat) => (
-                        <button
-                            key={cat.id}
-                            onClick={() => setSelectedSubCategory(cat.id)}
-                            className={cn(
-                                "flex items-center px-5 py-2 rounded-xl whitespace-nowrap font-bold text-sm transition-all duration-200",
-                                selectedSubCategory === cat.id
-                                    ? "bg-slate-800 text-white shadow-md shadow-slate-200 scale-[1.02]"
-                                    : "bg-gray-100/80 text-gray-600 hover:bg-gray-200"
-                            )}
-                        >
-                            {cat.name}
-                        </button>
-                    ))}
+                <div className="sticky top-14 z-40 bg-white border-b border-gray-100 shadow-xs">
+                    <div className="max-w-7xl mx-auto px-4 md:px-8 py-2.5 flex overflow-x-auto hide-scrollbar gap-2 sm:gap-3 w-full">
+                        {subCategories.map((cat) => (
+                            <button
+                                key={cat.id}
+                                onClick={() => setSelectedSubCategory(cat.id)}
+                                className={cn(
+                                    "flex items-center px-4 sm:px-5 py-2 rounded-xl whitespace-nowrap font-bold text-xs sm:text-sm transition-all duration-200 shrink-0",
+                                    selectedSubCategory === cat.id
+                                        ? "bg-slate-800 text-white shadow-md shadow-slate-200 scale-[1.02]"
+                                        : "bg-gray-100/80 text-gray-600 hover:bg-gray-200"
+                                )}
+                            >
+                                {cat.name}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
 
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-8">
             {(safeProducts.length === 0 && !isLoading) ? (
                 serviceUnavailable ? (
-                    <div className="w-full flex-1 py-20 px-8 flex flex-col items-center justify-center text-center">
-                        <div className="w-64 h-64 mb-6">
+                    <div className="w-full flex-1 py-16 md:py-20 px-4 flex flex-col items-center justify-center text-center">
+                        <div className="w-56 h-56 sm:w-64 sm:h-64 mb-6">
                             {noServiceData ? (
                                 <Lottie animationData={noServiceData} loop={true} />
                             ) : (
-                                <div className="w-64 h-64" />
+                                <div className="w-56 h-56 sm:w-64 sm:h-64" />
                             )}
                         </div>
-                        <h3 className="text-3xl font-[1000] text-slate-800 tracking-tighter mb-4 uppercase">
+                        <h3 className="text-2xl sm:text-3xl font-[1000] text-slate-800 tracking-tighter mb-4 uppercase">
                             Service <span className="text-primary">Unavailable</span>
                         </h3>
-                        <p className="text-slate-500 font-bold text-sm max-w-[280px] mb-8 leading-relaxed">
+                        <p className="text-slate-500 font-bold text-sm max-w-[320px] mb-8 leading-relaxed">
                             {settings?.appName || 'Our service'} is not available in your area yet. We're expanding fast!
                         </p>
                         <button 
                             onClick={() => window.location.reload()}
-                            className="px-10 py-4 bg-slate-900 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-slate-800 active:scale-95 transition-all shadow-xl shadow-black/10"
+                            className="px-10 py-3.5 bg-slate-900 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-slate-800 active:scale-95 transition-all shadow-xl shadow-black/10"
                         >
                             Try Refreshing
                         </button>
                     </div>
                 ) : (
-                    <div className="w-full flex-1 py-20 px-8 flex flex-col items-center justify-center text-center">
+                    <div className="w-full flex-1 py-16 md:py-20 px-4 flex flex-col items-center justify-center text-center">
                         <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
                             <Search size={40} className="text-gray-400" />
                         </div>
                         <h3 className="text-xl font-bold text-slate-800 mb-2">
                             No Products Found
                         </h3>
-                        <p className="text-slate-500 text-sm max-w-[280px]">
+                        <p className="text-slate-500 text-sm max-w-[300px]">
                             We couldn't find any products in this category at your current location.
                         </p>
                     </div>
@@ -265,13 +272,13 @@ const CategoryProductsPage = () => {
                 <div className="w-full">
 
                     {/* Products Grid */}
-                    <div className="pt-4 w-full h-[600px] md:h-[800px] flex flex-col">
+                    <div className="pt-4 w-full min-h-[400px] flex flex-col">
                         <VirtuosoGrid
                             useWindowScroll
                             totalCount={safeProducts.length}
                             overscan={200}
                             endReached={loadMoreProducts}
-                            listClassName="px-3 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-8"
+                            listClassName="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4 pb-8"
                             itemContent={(index) => {
                                 const product = safeProducts[index];
                                 return <ProductCard key={product.id || index} product={product} layout="grid" />;
@@ -287,6 +294,7 @@ const CategoryProductsPage = () => {
                     )}
                 </div>
             )}
+            </div>
 
             <ProductDetailSheet />
 

@@ -19,6 +19,7 @@ import {
   HiOutlineQrCode,
   HiOutlineArchiveBox,
   HiOutlineBuildingStorefront,
+  HiOutlineXMark,
 } from "react-icons/hi2";
 import { HiOutlinePhotograph } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
@@ -333,6 +334,27 @@ const AddProduct = () => {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleRemoveVariantImage = (variantIdx, imgIdx) => {
+    setVariantImageFiles((prev) => {
+      const current = prev[variantIdx];
+      if (!Array.isArray(current)) return prev;
+      const next = [...current];
+      next[imgIdx] = null;
+      return { ...prev, [variantIdx]: next };
+    });
+
+    setFormData((prev) => ({
+      ...prev,
+      variants: prev.variants.map((variant, idx) => {
+        if (idx !== variantIdx) return variant;
+        if (!Array.isArray(variant.images) || !variant.images[imgIdx]) return variant;
+        const nextImages = [...variant.images];
+        nextImages[imgIdx] = "";
+        return { ...variant, images: nextImages };
+      }),
+    }));
   };
 
   const handleImageUpload = (e, type) => {
@@ -686,30 +708,55 @@ const AddProduct = () => {
                     {/* Variant Images Row */}
                     <div className="col-span-12 mt-2 pt-3 border-t border-slate-200">
                         <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 block ml-1">Variant Images (Max 5)</label>
-                        <div className="flex gap-3 w-full overflow-x-auto pb-2 custom-scrollbar">
-                           {[0, 1, 2, 3, 4].map(imgIdx => (
-                              <div key={imgIdx} className="relative h-16 w-16 shrink-0 rounded-xl border-2 border-dashed border-slate-200 bg-white hover:border-primary/50 overflow-hidden cursor-pointer flex items-center justify-center transition-colors">
-                                 {variantImageFiles[index]?.[imgIdx] ? (
-                                     <img src={URL.createObjectURL(variantImageFiles[index][imgIdx])} alt="" className="h-full w-full object-cover" />
-                                 ) : variant.images?.[imgIdx] ? (
-                                     <img src={variant.images[imgIdx]} alt="" className="h-full w-full object-cover" />
-                                 ) : (
-                                     <HiOutlinePhotograph className="h-5 w-5 text-slate-300" />
-                                 )}
-                                 <input
-                                     type="file"
-                                     accept="image/*"
-                                     className="absolute inset-0 opacity-0 cursor-pointer"
-                                     onChange={e => {
-                                         if (e.target.files?.[0]) {
-                                             const newFiles = [...(variantImageFiles[index] || [])];
-                                             newFiles[imgIdx] = e.target.files[0];
-                                             setVariantImageFiles({ ...variantImageFiles, [index]: newFiles });
-                                         }
-                                     }}
-                                 />
-                              </div>
-                           ))}
+                        <div className="flex gap-2 w-full overflow-x-auto pb-2 custom-scrollbar">
+                           {[0, 1, 2, 3, 4].map(imgIdx => {
+                              const previewFile = variantImageFiles[index]?.[imgIdx];
+                              const existingUrl = variant.images?.[imgIdx];
+                              const hasImage = Boolean(previewFile || existingUrl);
+                              return (
+                                <div key={imgIdx} className="relative shrink-0 pt-1.5 pr-1.5">
+                                  <div className="relative h-16 w-16 rounded-xl border-2 border-dashed border-slate-200 bg-white hover:border-primary/50 overflow-hidden cursor-pointer flex items-center justify-center transition-colors">
+                                     {previewFile ? (
+                                         <img src={URL.createObjectURL(previewFile)} alt="" className="h-full w-full object-cover" />
+                                     ) : existingUrl ? (
+                                         <img src={existingUrl} alt="" className="h-full w-full object-cover" />
+                                     ) : (
+                                         <HiOutlinePhotograph className="h-5 w-5 text-slate-300" />
+                                     )}
+                                     <input
+                                         type="file"
+                                         accept="image/*"
+                                         title={hasImage ? "Replace image" : "Upload image"}
+                                         className="absolute inset-0 z-10 opacity-0 cursor-pointer"
+                                         onChange={e => {
+                                             const file = e.target.files?.[0];
+                                             if (file) {
+                                                 const newFiles = [...(variantImageFiles[index] || [])];
+                                                 newFiles[imgIdx] = file;
+                                                 setVariantImageFiles({ ...variantImageFiles, [index]: newFiles });
+                                             }
+                                             e.target.value = "";
+                                         }}
+                                     />
+                                  </div>
+                                  {hasImage && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleRemoveVariantImage(index, imgIdx);
+                                      }}
+                                      title="Remove image"
+                                      aria-label={`Remove variant ${index + 1} image ${imgIdx + 1}`}
+                                      className="absolute top-0 right-0 z-20 h-5 w-5 rounded-full bg-rose-600 text-white shadow-sm flex items-center justify-center hover:bg-rose-700 active:scale-95 transition-all cursor-pointer"
+                                    >
+                                      <HiOutlineXMark className="h-3.5 w-3.5 stroke-[2.5]" />
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                           })}
                         </div>
                     </div>
                   </div>

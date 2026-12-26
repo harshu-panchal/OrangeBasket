@@ -27,27 +27,47 @@ const WalletPage = () => {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const [profileRes, ordersRes] = await Promise.all([
+                const [profileRes, txRes, ordersRes] = await Promise.allSettled([
                     customerApi.getProfile(),
+                    customerApi.getWalletTransactions({ limit: 50 }),
                     customerApi.getMyOrders(),
                 ]);
-                const profile = profileRes.data?.result ?? profileRes.data?.data ?? profileRes.data;
-                const rawOrders = ordersRes.data?.results ?? ordersRes.data?.result ?? [];
-                const orders = Array.isArray(rawOrders) ? rawOrders : [];
+                const profile =
+                    profileRes.status === 'fulfilled'
+                        ? profileRes.value.data?.result ?? profileRes.value.data?.data ?? profileRes.value.data
+                        : null;
                 setBalance(profile?.walletBalance ?? 0);
-                // Only orders purchased using wallet
-                const walletOrders = orders.filter(
-                    (o) => (o.payment?.method || '').toLowerCase() === 'wallet'
-                );
-                const items = walletOrders.map((o) => ({
-                    _id: o._id,
-                    type: 'debit',
-                    title: 'Order Payment',
-                    amount: o.pricing?.total ?? o.payableAmount ?? 0,
-                    date: o.createdAt,
-                    orderId: o.orderId,
-                }));
-                setTransactions(items);
+
+                const txItems =
+                    txRes.status === 'fulfilled'
+                        ? txRes.value.data?.result?.items ?? txRes.value.data?.results ?? []
+                        : [];
+
+                if (Array.isArray(txItems) && txItems.length > 0) {
+                    setTransactions(txItems);
+                } else {
+                    const rawOrders =
+                        ordersRes.status === 'fulfilled'
+                            ? ordersRes.value.data?.result?.items ??
+                              ordersRes.value.data?.results ??
+                              ordersRes.value.data?.result ??
+                              []
+                            : [];
+                    const orders = Array.isArray(rawOrders) ? rawOrders : [];
+                    // Fallback: orders purchased using wallet
+                    const walletOrders = orders.filter(
+                        (o) => (o.payment?.method || o.paymentMethod || '').toLowerCase() === 'wallet'
+                    );
+                    const items = walletOrders.map((o) => ({
+                        _id: o._id,
+                        type: 'debit',
+                        title: 'Order Payment',
+                        amount: o.pricing?.total ?? o.totalAmount ?? o.payableAmount ?? 0,
+                        date: o.createdAt,
+                        orderId: o.orderId,
+                    }));
+                    setTransactions(items);
+                }
             } catch (err) {
                 console.error('Wallet fetch error:', err);
                 setBalance(0);
@@ -61,29 +81,31 @@ const WalletPage = () => {
 
     return (
         <div className="min-h-screen bg-white pb-16 font-['Outfit',_sans-serif]">
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-2 border-b border-slate-100 mb-2 flex items-center gap-2">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
-                >
-                    <ChevronLeft size={22} className="text-slate-800" />
-                </button>
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">Wallet</h1>
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 mb-2">
+                <div className="max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
+                    >
+                        <ChevronLeft size={22} className="text-slate-800" />
+                    </button>
+                    <h1 className="text-xl font-bold text-slate-900 tracking-tight">Wallet</h1>
+                </div>
             </div>
 
             <div className="max-w-2xl mx-auto px-4 pt-1 relative z-20 space-y-4">
-                <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs flex items-center justify-between overflow-hidden relative">
+                <div className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-6 shadow-xs flex items-center justify-between gap-3 overflow-hidden relative">
                     {/* Left Column */}
-                    <div className="flex flex-col items-start text-left">
+                    <div className="flex flex-col items-start text-left min-w-0 flex-1">
                         <p className="text-xs font-bold text-slate-800 tracking-tight">My Wallet</p>
-                        <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mt-1.5 leading-none tracking-tight">
+                        <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-1.5 leading-none tracking-tight break-all">
                             {loading ? '...' : `₹${(balance || 0).toFixed(2)}`}
                         </h2>
                         <p className="text-xs font-bold text-slate-400 mt-1.5 leading-none">Wallet Balance</p>
                         
                         <button 
                             onClick={() => showToast("Add Money feature coming soon!", "info")}
-                            className="mt-5 h-9 px-5 rounded-full bg-gradient-to-r from-[#2e7d32] to-[#1b5e20] hover:from-[#2e7d32]/95 hover:to-[#1b5e20]/95 text-white font-black text-[11px] flex items-center gap-1.5 shadow-2xs hover:scale-105 active:scale-95 transition-all select-none"
+                            className="mt-4 sm:mt-5 h-9 px-4 sm:px-5 rounded-full bg-gradient-to-r from-[#2e7d32] to-[#1b5e20] hover:from-[#2e7d32]/95 hover:to-[#1b5e20]/95 text-white font-black text-[11px] flex items-center gap-1.5 shadow-2xs hover:scale-105 active:scale-95 transition-all select-none whitespace-nowrap"
                         >
                             <span>Add Money</span>
                             <ArrowRight size={13} strokeWidth={3} />
@@ -91,7 +113,7 @@ const WalletPage = () => {
                     </div>
 
                     {/* Right Column */}
-                    <div className="w-[160px] h-[130px] flex items-center justify-center shrink-0">
+                    <div className="w-[108px] h-[96px] sm:w-[160px] sm:h-[130px] flex items-center justify-center shrink-0">
                         <img 
                             src="/wallet iamge .png" 
                             alt="Wallet Illustration" 

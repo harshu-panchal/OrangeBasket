@@ -62,10 +62,17 @@ const CartPage = ({ asOverlay = false, onClose }) => {
 
                     <div className="pt-8 pb-4">
                         {/* Apply Coupon */}
-                        <div className="flex items-center justify-between py-4 cursor-pointer">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (asOverlay && onClose) onClose();
+                                navigate('/checkout', { state: { openCoupons: true } });
+                            }}
+                            className="w-full flex items-center justify-between py-4 cursor-pointer text-left"
+                        >
                             <span className="text-[16px] font-bold text-gray-700">Apply Coupon</span>
                             <ChevronRight size={20} className="text-gray-400" />
-                        </div>
+                        </button>
 
                         {/* Total */}
                         <div className="flex items-center justify-between py-6 mt-2">

@@ -81,18 +81,16 @@ const CustomerLayout = ({ children, showHeader: showHeaderProp, fullHeight = fal
     // Route-based visibility logic
     const path = location.pathname.replace(/\/$/, '') || '/';
 
-    const hideHeaderRoutes = ['/', '/categories', '/orders', '/transactions', '/profile', '/profile/edit', '/wishlist', '/addresses', '/wallet', '/help', '/privacy', '/about', '/support', '/checkout', '/search', '/chat', '/notifications'];
+    const hideHeaderRoutes = ['/', '/categories', '/orders', '/transactions', '/profile', '/profile/edit', '/wishlist', '/addresses', '/wallet', '/help', '/privacy', '/about', '/support', '/terms', '/checkout', '/search', '/chat', '/notifications'];
     const hideBottomNavRoutes = ['/checkout', '/search', '/chat'];
     const hideCartRoutes = ['/checkout', '/search', '/chat'];
     // Pages reachable from outside the service area (legal info, payment return, managing addresses/account)
-    const serviceAreaExemptRoutes = ['/support', '/privacy', '/about', '/payment-status', '/profile', '/profile/edit', '/addresses'];
+    const serviceAreaExemptRoutes = ['/support', '/terms', '/privacy', '/about', '/payment-status', '/profile', '/profile/edit', '/addresses'];
 
     // If props are passed, use them. Otherwise, use route-based logic.
-    const showHeader = showHeaderProp !== undefined ? showHeaderProp : (!hideHeaderRoutes.includes(path) && !path.startsWith('/category') && !path.startsWith('/subcategory') && !path.startsWith('/orders'));
+    const showHeader = showHeaderProp !== undefined ? showHeaderProp : (!hideHeaderRoutes.includes(path) && !path.startsWith('/category') && !path.startsWith('/subcategory') && !path.startsWith('/orders') && !path.startsWith('/kit'));
     const showBottomNav = showBottomNavProp !== undefined ? showBottomNavProp : !hideBottomNavRoutes.includes(path);
     const showCart = showCartProp !== undefined ? showCartProp : (!hideCartRoutes.includes(path) && !path.startsWith('/orders'));
-    
-    console.log('[CustomerLayout] path:', path, 'showHeader:', showHeader, 'showHeaderProp:', showHeaderProp);
 
     // Condition to hide the MobileFooterMessage ("Sab kuchh ek basket mein") on specific pages
     const hideFooterMessageRoutes = ['/profile', '/profile/edit'];
@@ -120,7 +118,7 @@ const CustomerLayout = ({ children, showHeader: showHeaderProp, fullHeight = fal
                 </>
             )}
 
-            <main className={cn("flex-1 md:pb-0", showHeader ? "pt-[100px] md:pt-[130px]" : "pt-0")}>
+            <main className={cn("flex-1 md:pb-0 min-w-0", showHeader ? "pt-[116px] md:pt-[108px]" : "pt-0")}>
                 {children}
             </main>
 

@@ -6,8 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
  * CheckoutOrderSuccess
  *
  * Props:
- *   orderId â€“ string order ID (last 6 chars shown)
- *   show    â€“ boolean â€” controls visibility via AnimatePresence
+ *   orderId – string order ID (last 6 chars shown)
+ *   show    – boolean — controls visibility via AnimatePresence
  */
 const CheckoutOrderSuccess = function CheckoutOrderSuccess({ orderId, show }) {
   return (
@@ -37,10 +37,10 @@ const CheckoutOrderSuccess = function CheckoutOrderSuccess({ orderId, show }) {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.3 }}
             className="text-slate-500 font-medium mb-8">
-            #{orderId?.slice(-6)} â€” waiting for the seller to accept (60s). If
+            #{orderId?.slice(-6)} — waiting for the seller to accept (60s). If
             they don&apos;t, the order will cancel automatically.
             <br />
-            Redirecting to order detailsâ€¦
+            Redirecting to order details…
           </motion.p>
           <motion.div
             initial={{ width: 0 }}

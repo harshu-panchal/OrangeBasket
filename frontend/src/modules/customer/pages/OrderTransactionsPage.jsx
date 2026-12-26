@@ -27,14 +27,16 @@ const OrderTransactionsPage = () => {
 
     return (
         <div className="min-h-screen bg-white pb-24 font-['Outfit',_sans-serif]">
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
-                >
-                    <ChevronLeft size={22} className="text-slate-800" />
-                </button>
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">Order Transactions</h1>
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 mb-4">
+                <div className="max-w-2xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
+                    >
+                        <ChevronLeft size={22} className="text-slate-800" />
+                    </button>
+                    <h1 className="text-xl font-bold text-slate-900 tracking-tight">Order Transactions</h1>
+                </div>
             </div>
 
             <div className="max-w-2xl mx-auto px-4 pt-1 relative z-20">
@@ -67,8 +69,8 @@ const OrderTransactionsPage = () => {
                     ) : (
                         <div className="divide-y divide-slate-100">
                             {orders.map((order) => {
-                                const isRefund = order.paymentStatus === 'refunded';
-                                const amount = order.totalAmount || order.payableAmount || 0;
+                                const isRefund = (order.payment?.status || order.paymentStatus) === 'refunded';
+                                const amount = order.pricing?.total ?? order.totalAmount ?? order.payableAmount ?? 0;
                                 const createdAt = order.createdAt ? new Date(order.createdAt) : null;
 
                                 return (
@@ -92,7 +94,7 @@ const OrderTransactionsPage = () => {
                                                 </h4>
                                                 <p className="text-[11px] font-medium text-slate-500">
                                                     #{order.orderId || order._id?.slice(-8)} •{' '}
-                                                    {order.paymentMethod || 'Online'}
+                                                    {order.payment?.method || order.paymentMethod || 'Online'}
                                                 </p>
                                                 {createdAt && (
                                                     <p className="text-[11px] text-slate-400 mt-0.5">

@@ -49,23 +49,25 @@ const ProfilePage = () => {
     return (
         <>
             <div className="min-h-screen bg-slate-50/50 pb-20 font-['Outfit',_sans-serif]">
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2 shadow-2xs">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
-                >
-                    <ChevronLeft size={22} className="text-slate-800" />
-                </button>
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">{t('myProfile')}</h1>
-                <div className="ml-auto flex items-center gap-2">
+            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 mb-4 shadow-2xs">
+                <div className="max-w-2xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2">
                     <button
-                        type="button"
-                        onClick={() => navigate('/notifications')}
-                        title="View notifications"
-                        className="w-10 h-10 flex items-center justify-center rounded-full transition-colors border border-slate-200 bg-white hover:bg-slate-100 shadow-2xs"
+                        onClick={() => navigate(-1)}
+                        className="w-10 h-10 flex items-center justify-center hover:bg-slate-100 rounded-full transition-colors -ml-1"
                     >
-                        <Bell size={18} className="text-slate-700" />
+                        <ChevronLeft size={22} className="text-slate-800" />
                     </button>
+                    <h1 className="text-xl font-bold text-slate-900 tracking-tight">{t('myProfile')}</h1>
+                    <div className="ml-auto flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => navigate('/notifications')}
+                            title="View notifications"
+                            className="w-10 h-10 flex items-center justify-center rounded-full transition-colors border border-slate-200 bg-white hover:bg-slate-100 shadow-2xs"
+                        >
+                            <Bell size={18} className="text-slate-700" />
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -96,43 +98,43 @@ const ProfilePage = () => {
                 </div>
 
                 {/* Quick Action Badges (Circular Highlight Icon Style) */}
-                <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
-                    <div className="grid grid-cols-4 gap-2">
+                <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-100 shadow-sm">
+                    <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
                         <button
                             onClick={() => navigate('/orders')}
-                            className="flex flex-col items-center text-center group py-1"
+                            className="flex flex-col items-center text-center group py-1 min-w-0"
                         >
-                            <div className="w-12 h-12 rounded-full bg-emerald-50/80 border border-emerald-100 text-emerald-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform">
-                                <CalendarCheck size={22} strokeWidth={2.5} />
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-50/80 border border-emerald-100 text-emerald-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform shrink-0">
+                                <CalendarCheck size={20} strokeWidth={2.5} />
                             </div>
-                            <span className="text-[11px] font-bold text-slate-700 leading-tight">{t('yourOrders')}</span>
+                            <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight break-words w-full">{t('yourOrders')}</span>
                         </button>
                         <button
                             onClick={() => navigate('/wallet')}
-                            className="flex flex-col items-center text-center group py-1"
+                            className="flex flex-col items-center text-center group py-1 min-w-0"
                         >
-                            <div className="w-12 h-12 rounded-full bg-teal-50/80 border border-teal-100 text-teal-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform">
-                                <Wallet size={22} strokeWidth={2.5} />
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-teal-50/80 border border-teal-100 text-teal-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform shrink-0">
+                                <Wallet size={20} strokeWidth={2.5} />
                             </div>
-                            <span className="text-[11px] font-bold text-slate-700 leading-tight">{t('wallet')}</span>
+                            <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight break-words w-full">{t('wallet')}</span>
                         </button>
                         <button
                             onClick={() => navigate('/wishlist')}
-                            className="flex flex-col items-center text-center group py-1"
+                            className="flex flex-col items-center text-center group py-1 min-w-0"
                         >
-                            <div className="w-12 h-12 rounded-full bg-rose-50/80 border border-rose-100 text-rose-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform">
-                                <BadgePercent size={22} strokeWidth={2.5} />
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-rose-50/80 border border-rose-100 text-rose-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform shrink-0">
+                                <BadgePercent size={20} strokeWidth={2.5} />
                             </div>
-                            <span className="text-[11px] font-bold text-slate-700 leading-tight">{t('wishlist')}</span>
+                            <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight break-words w-full">{t('wishlist')}</span>
                         </button>
                         <button
                             onClick={() => navigate('/addresses')}
-                            className="flex flex-col items-center text-center group py-1"
+                            className="flex flex-col items-center text-center group py-1 min-w-0"
                         >
-                            <div className="w-12 h-12 rounded-full bg-blue-50/80 border border-blue-100 text-blue-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform">
-                                <MapPinned size={22} strokeWidth={2.5} />
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-50/80 border border-blue-100 text-blue-700 flex items-center justify-center shadow-2xs mb-1.5 group-hover:scale-108 transition-transform shrink-0">
+                                <MapPinned size={20} strokeWidth={2.5} />
                             </div>
-                            <span className="text-[11px] font-bold text-slate-700 leading-tight">{t('savedAddresses')}</span>
+                            <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 leading-tight break-words w-full">{t('savedAddresses')}</span>
                         </button>
                     </div>
                 </div>

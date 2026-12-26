@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Tag, Sparkles, ChevronRight } from "lucide-react";
 import { customerApi } from "../services/customerApi";
 import ProductCard from "../components/shared/ProductCard";
@@ -24,6 +25,7 @@ const mapProduct = (p) => ({
 });
 
 const ShopByStorePage = () => {
+  const navigate = useNavigate();
   const { currentLocation } = useAppLocation();
   const [sections, setSections] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -82,7 +84,7 @@ const ShopByStorePage = () => {
   }, [activeStore]);
 
   return (
-    <div className="relative z-10 py-8 w-full max-w-[1920px] mx-auto px-4 md:px-[50px] animate-in fade-in slide-in-from-bottom-4 duration-700 mt-36 md:mt-24">
+    <div className="relative z-10 pt-4 pb-16 md:py-8 w-full max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px] animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Header */}
       <div className="mb-8 md:mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
@@ -205,12 +207,14 @@ const ShopByStorePage = () => {
               {(activeStore.categoryIds || []).map((cat) => {
                 const name =
                   typeof cat === "object" && cat?.name ? cat.name : "Category";
-                const key = cat?._id || String(name);
+                const catId = typeof cat === "object" ? cat?._id : cat;
+                const key = catId || String(name);
                 const sampleImage = getSideImageByKey(activeStore.sideImageKey);
                 return (
                   <div
                     key={key}
-                    className="relative rounded-[1.5rem] bg-gradient-to-b from-brand-50 to-amber-100 shadow-md border border-amber-100 overflow-hidden cursor-pointer group hover:-translate-y-1 transition-all"
+                    onClick={() => catId && navigate(`/category/${catId}`)}
+                    className={`relative rounded-[1.5rem] bg-gradient-to-b from-brand-50 to-amber-100 shadow-md border border-amber-100 overflow-hidden group hover:-translate-y-1 transition-all ${catId ? "cursor-pointer" : ""}`}
                   >
                     <div className="absolute inset-x-0 top-0 h-16 bg-brand-200/40" />
                     <div className="relative p-3 flex flex-col items-center text-center gap-2">
@@ -264,7 +268,7 @@ const ShopByStorePage = () => {
 	            activeProducts.map((product) => (
 	              <div
 	                key={product.id}
-	                className="w-[126px] sm:w-[136px] md:w-[170px] flex-shrink-0 snap-start"
+	                className="w-[152px] sm:w-[172px] md:w-[192px] flex-shrink-0 snap-start"
 	              >
 	                <ProductCard
 	                  product={product}

@@ -1312,7 +1312,7 @@ const CheckoutPage = () => {
 
       {/* Address Selection Modal */}
       <Dialog open={isAddressModalOpen} onOpenChange={setIsAddressModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] max-h-[88vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Select Delivery Address</DialogTitle>
             <DialogDescription>Choose where you want your order delivered.</DialogDescription>
@@ -1355,7 +1355,7 @@ const CheckoutPage = () => {
 
       {/* Edit Current Address Modal */}
       <Dialog open={isEditAddressOpen} onOpenChange={setIsEditAddressOpen}>
-        <DialogContent className="sm:max-w-[425px] overflow-hidden p-0">
+        <DialogContent className="sm:max-w-[425px] max-h-[88vh] overflow-y-auto p-0">
           <motion.div
             initial={{ y: "100%", opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

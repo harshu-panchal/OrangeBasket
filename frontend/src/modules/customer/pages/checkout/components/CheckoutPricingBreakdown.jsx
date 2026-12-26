@@ -47,12 +47,12 @@ const CheckoutPricingBreakdown = React.memo(function CheckoutPricingBreakdown({
           <h3 className="font-black text-slate-800">Tip your delivery partner</h3>
         </div>
         <p className="text-xs text-slate-600 mb-3">100% of the tip goes to them</p>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           {tipAmounts.map((tip) => (
             <button
               key={tip.value}
               onClick={() => onSelectTip(tip.value)}
-              className={`py-2 rounded-xl border-2 transition-all font-bold text-sm ${
+              className={`py-2 px-1 rounded-xl border-2 transition-all font-bold text-xs sm:text-sm whitespace-nowrap ${
                 selectedTip === tip.value
                   ? "border-pink-500 bg-pink-100 text-pink-700"
                   : "border-pink-200 bg-white text-slate-700 hover:border-pink-300"

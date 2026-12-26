@@ -244,7 +244,7 @@ const ProductDetailSheet = () => {
             <h3 className="text-base font-black text-slate-800 tracking-tight mb-3">Similar products</h3>
             <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-1 px-1 pb-2 snap-x">
                 {relatedProducts.map((p) => (
-                    <div key={p.id} className="min-w-[140px] w-[140px] snap-start">
+                    <div key={p.id} className="w-[152px] sm:w-[168px] shrink-0 snap-start">
                         <ProductCard product={p} compact className="h-full w-full" />
                     </div>
                 ))}
@@ -300,9 +300,11 @@ const ProductDetailSheet = () => {
                 const newAddonData = newSelectedAddons.map(a => ({
                     addonId: a._id,
                     name: a.name,
-                    price: a.price,
+                    image: a.mainImage || a.image,
                     quantity: updatedPrev[a._id],
-                    image: a.image
+                    price: a.price,
+                    unit: a.unit,
+                    subtotal: a.price * updatedPrev[a._id],
                 }));
                 
                 // Patch kitAddons only (qty 0) — CartContext/backend treat this as addons-only update
@@ -633,12 +635,13 @@ const ProductDetailSheet = () => {
                     {/* ============================================================ */}
                     {/* DESKTOP LAYOUT: Wide 2-column modal (hidden on mobile) */}
                     {/* ============================================================ */}
+                    <div className="hidden md:flex fixed inset-0 z-[590] items-center justify-center p-4 lg:p-8 pointer-events-none">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.96, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96, y: 30 }}
                         transition={{ type: 'spring', damping: 28, stiffness: 380 }}
-                        className="hidden md:flex fixed z-[590] top-[72px] bottom-[16px] left-[3%] right-[3%] lg:left-[6%] lg:right-[6%] xl:left-[12%] xl:right-[12%] bg-white rounded-3xl shadow-[0_40px_100px_rgba(0,0,0,0.25)] overflow-hidden"
+                        className="pointer-events-auto w-full max-w-5xl h-[min(86vh,760px)] bg-white rounded-3xl shadow-[0_40px_100px_rgba(0,0,0,0.25)] overflow-hidden flex"
                     >
                         {/* Height-constrained row so the right column can scroll independently */}
                         <div className="flex w-full h-full min-h-0 overflow-hidden">
@@ -729,7 +732,7 @@ const ProductDetailSheet = () => {
                                     )}
 
                                     {/* Main image viewer */}
-                                    <div className="flex-1 flex items-center justify-center p-6 lg:p-8 relative min-h-[350px]">
+                                    <div className="flex-1 flex items-center justify-center p-5 lg:p-8 relative min-h-[260px]">
                                         <AnimatePresence mode="wait">
                                             <motion.img
                                                 key={activeImageIndex}
@@ -740,7 +743,7 @@ const ProductDetailSheet = () => {
                                                 src={applyCloudinaryTransform(allImages[activeImageIndex], "f_auto,q_auto:best,w_1200,dpr_auto")}
                                                 alt={`${selectedProduct.name} ${activeImageIndex + 1}`}
                                                 onClick={() => setIsLightboxOpen(true)}
-                                                className="w-full h-full object-contain mix-blend-multiply drop-shadow-2xl hover:scale-[1.03] transition-transform duration-500 absolute inset-0 m-auto p-12 cursor-pointer"
+                                                className="w-full h-full object-contain mix-blend-multiply drop-shadow-2xl hover:scale-[1.03] transition-transform duration-500 absolute inset-0 m-auto p-6 lg:p-10 cursor-pointer"
                                             />
                                         </AnimatePresence>
                                     </div>
@@ -1118,6 +1121,7 @@ const ProductDetailSheet = () => {
                             </div>
                         </div>
                     </motion.div>
+                    </div>
 
                     {/* ============================================================ */}
                     {/* MOBILE LAYOUT: Bottom sheet (hidden on desktop md+) */}
@@ -1195,7 +1199,7 @@ const ProductDetailSheet = () => {
                             onWheel={handleWheel}
                         >
                             {/* Product Image Carousel */}
-                            <div className="relative w-full bg-gradient-to-b from-[#F5F7F8] to-white pt-12 pb-8 h-[380px] sm:h-[480px]">
+                            <div className="relative w-full bg-gradient-to-b from-[#F5F7F8] to-white pt-12 pb-6 h-[280px] sm:h-[360px]">
                                 <div
                                     ref={scrollRef}
                                     className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar h-full w-full"
@@ -1205,11 +1209,11 @@ const ProductDetailSheet = () => {
                                     }}
                                 >
                                     {allImages.map((img, i) => (
-                                        <div key={i} onClick={() => setIsLightboxOpen(true)} className="flex-shrink-0 w-full h-full snap-center flex items-center justify-center px-0 cursor-pointer">
+                                        <div key={i} onClick={() => setIsLightboxOpen(true)} className="flex-shrink-0 w-full h-full snap-center flex items-center justify-center px-6 cursor-pointer">
                                             <img
                                                 src={applyCloudinaryTransform(img, "f_auto,q_auto:best,w_1000,dpr_auto")}
                                                 alt={`${selectedProduct.name} ${i + 1}`}
-                                                className="w-full h-full object-contain mix-blend-multiply drop-shadow-xl scale-110"
+                                                className="w-full h-full object-contain mix-blend-multiply drop-shadow-lg"
                                             />
                                         </div>
                                     ))}
@@ -1501,7 +1505,10 @@ const ProductDetailSheet = () => {
                         </div>
 
                         {/* Sticky Bottom Action Bar */}
-                        <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-100/80 p-4 pb-7 shadow-[0_-10px_40px_rgba(0,0,0,0.06)] z-50 rounded-t-3xl">
+                        <div
+                            style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+                            className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-100/80 p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.06)] z-50 rounded-t-3xl"
+                        >
                             <div className="flex items-center gap-4">
                                 {/* Left Side: Cart Icon with Badge */}
                                 <Link

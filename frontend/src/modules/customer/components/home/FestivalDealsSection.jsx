@@ -62,81 +62,87 @@ const FestivalDealsSection = () => {
   };
 
   return (
-    <div className="py-6 overflow-hidden">
-      <div className="flex items-center justify-between mb-4 px-4 md:px-0">
-        <h2 className="text-[1.35rem] font-black text-slate-800 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-          {config.title || "Top Festival Deals"}
-          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-        </h2>
-        {config.viewAll?.enabled && (
-          <button 
-            onClick={() => navigate(config.viewAll.url || '/')}
-            className="text-sm font-bold text-primary flex items-center hover:underline"
-          >
-            {config.viewAll.text || "View All"} <ChevronRight className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      <div className="flex overflow-x-auto gap-4 px-4 md:px-0 pb-4 no-scrollbar snap-x">
-        {activeCards.map((card) => (
-          <div 
-            key={card._id}
-            onClick={(e) => { e.stopPropagation(); handleCardClick(card); }}
-            className="flex-shrink-0 w-[140px] md:w-[160px] lg:w-[180px] snap-start rounded-[20px] p-3 flex flex-col cursor-pointer transition-transform hover:scale-[1.02] shadow-sm"
-            style={{ backgroundColor: card.backgroundColor || '#FFF8E7' }}
-          >
-            {/* Card Heading */}
-            <h3 
-              className="text-center font-bold text-[13px] leading-tight mb-1 relative z-10"
-              style={{ color: card.textColor || '#B45309' }}
+    <div className="py-4 md:py-6 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-[50px]">
+        <div className="flex items-center justify-between mb-3.5 md:mb-5 gap-3">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2 min-w-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+            <span className="truncate">{config.title || "Top Festival Deals"}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+          </h2>
+          {config.viewAll?.enabled && (
+            <button
+              onClick={() => navigate(config.viewAll.url || '/')}
+              className="text-xs sm:text-sm font-bold text-primary flex items-center hover:underline shrink-0 whitespace-nowrap"
             >
-              {card.title}
-            </h3>
-
-            {/* Image */}
-            <div className="h-[104px] flex items-center justify-center my-0.5 relative z-0">
-              <img 
-                src={card.image} 
-                alt={card.title} 
-                className="w-full h-full object-contain drop-shadow-md scale-110"
-              />
-            </div>
-
-            {/* Offer Text */}
-            <div 
-              className="text-center mt-1.5 mb-2.5 leading-tight flex flex-col justify-end"
-              style={{ color: card.textColor || '#B45309' }}
-            >
-              {card.offerText.includes('% OFF') ? (
-                <>
-                  <div className="text-[10px] font-bold opacity-80 leading-none">{card.offerText.split(/[0-9]+/)[0].trim()}</div>
-                  <div className="font-black text-xl md:text-2xl mt-[-2px] leading-none">
-                    {card.offerText.match(/[0-9]+% OFF/i)?.[0] || card.offerText.match(/[0-9]+\s*% off/i)?.[0] || card.offerText}
-                  </div>
-                </>
-              ) : card.offerText.includes('STARTING AT') ? (
-                <>
-                  <div className="text-[10px] font-bold opacity-80 leading-none">STARTING AT</div>
-                  <div className="font-black text-xl md:text-2xl mt-[-2px] leading-none">
-                    {card.offerText.replace('STARTING AT', '').trim()}
-                  </div>
-                </>
-              ) : (
-                <div className="font-black text-lg leading-tight">{card.offerText}</div>
-              )}
-            </div>
-
-            {/* Button */}
-            <button 
-              className="w-full py-2 rounded-lg text-[11px] font-black text-white shadow-sm mt-auto transition-transform hover:scale-105 active:scale-95"
-              style={{ backgroundColor: card.buttonColor || '#D97706' }}
-            >
-              {card.buttonText || "SHOP NOW"}
+              {config.viewAll.text || "View All"} <ChevronRight className="w-4 h-4" />
             </button>
-          </div>
-        ))}
+          )}
+        </div>
+
+        <div className="flex overflow-x-auto gap-3 md:gap-4 -mx-4 px-4 md:mx-0 md:px-0 pb-3 no-scrollbar snap-x">
+          {activeCards.map((card) => {
+            const offer = String(card.offerText || '');
+            return (
+              <div
+                key={card._id}
+                onClick={(e) => { e.stopPropagation(); handleCardClick(card); }}
+                className="flex-shrink-0 w-[144px] sm:w-[164px] md:w-[180px] lg:w-[196px] snap-start rounded-2xl p-3 flex flex-col cursor-pointer transition-all hover:scale-[1.02] hover:shadow-md shadow-sm"
+                style={{ backgroundColor: card.backgroundColor || '#FFF8E7' }}
+              >
+                {/* Card Heading */}
+                <h3
+                  className="text-center font-bold text-xs sm:text-[13px] leading-tight mb-1.5 relative z-10 line-clamp-2 min-h-[32px] flex items-center justify-center"
+                  style={{ color: card.textColor || '#B45309' }}
+                >
+                  {card.title}
+                </h3>
+
+                {/* Image */}
+                <div className="h-[96px] sm:h-[112px] w-full flex items-center justify-center my-1 relative z-0 overflow-hidden">
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    loading="lazy"
+                    className="w-full h-full object-contain drop-shadow-sm p-1"
+                  />
+                </div>
+
+                {/* Offer Text */}
+                <div
+                  className="text-center mt-1.5 mb-2.5 leading-tight flex flex-col justify-end min-h-[36px]"
+                  style={{ color: card.textColor || '#B45309' }}
+                >
+                  {offer.includes('% OFF') ? (
+                    <>
+                      <div className="text-[10px] font-bold opacity-80 leading-none">{offer.split(/[0-9]+/)[0].trim()}</div>
+                      <div className="font-black text-lg sm:text-xl mt-0.5 leading-none">
+                        {offer.match(/[0-9]+% OFF/i)?.[0] || offer.match(/[0-9]+\s*% off/i)?.[0] || offer}
+                      </div>
+                    </>
+                  ) : offer.includes('STARTING AT') ? (
+                    <>
+                      <div className="text-[10px] font-bold opacity-80 leading-none">STARTING AT</div>
+                      <div className="font-black text-lg sm:text-xl mt-0.5 leading-none">
+                        {offer.replace('STARTING AT', '').trim()}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="font-black text-base sm:text-lg leading-tight">{offer}</div>
+                  )}
+                </div>
+
+                {/* Button */}
+                <button
+                  className="w-full py-2 rounded-lg text-[11px] font-black text-white shadow-sm mt-auto transition-transform hover:scale-[1.03] active:scale-95"
+                  style={{ backgroundColor: card.buttonColor || '#D97706' }}
+                >
+                  {card.buttonText || "SHOP NOW"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
